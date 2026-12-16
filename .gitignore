@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.env
+.streamlit/secrets.toml
+*.pt
+*.bin
+data/cnndm_20000_300.jsondocs/Tomer_Kumar_2022_STV-BEATS.pdf

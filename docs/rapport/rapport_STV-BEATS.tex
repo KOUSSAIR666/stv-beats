@@ -1,0 +1,1067 @@
+% Rapport de projet STV-BEATS — compiler avec :  xelatex rapport_STV-BEATS.tex  (2 passes)
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{2A78D6}
+\definecolor{accent2}{HTML}{EB6834}
+\definecolor{accent3}{HTML}{1BAF7A}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{boxbg}{HTML}{F3F6FB}
+\definecolor{warnbg}{HTML}{FDF1EB}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.2ex \@plus -1ex \@minus -.2ex}{1.8ex \@plus .2ex}{\normalfont\Large\bfseries\color{accent}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.6ex\@plus -1ex \@minus -.2ex}{1.2ex \@plus .2ex}{\normalfont\large\bfseries}}
+\makeatother
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink2}STV-BEATS — Résumé automatique de textes}
+\fancyhead[R]{\small\color{ink2}Y. Oulha · M. Koussair · M. Zahar — Master SDIA}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{boxbg},frame=single,rulecolor=\color{boxbg},
+        breaklines=true,columns=fullflexible,xleftmargin=4pt,xrightmargin=4pt}
+
+\newcommand{\encadre}[2]{\par\smallskip\noindent\colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\par\smallskip}
+
+\begin{document}
+\sloppy
+
+% =====================================================================================  PAGE DE GARDE
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\large Master SDIA — Traitement Automatique du Langage Naturel\par}
+\vspace{2.2cm}
+{\color{accent}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.5cm}
+{\Huge\bfseries STV-BEATS\par}
+\vspace{0.35cm}
+{\Large Skip-Thought Vector and Bi-Encoder based\\ Automatic Text Summarizer\par}
+\vspace{0.4cm}
+{\color{accent}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.8cm}
+{\large Ré-implémentation complète, processus NLP pas à pas\\
+et contribution originale : \textbf{SkipFlow}\par}
+\vspace{2.5cm}
+\begin{tabular}{r>{\raggedright\arraybackslash}p{9.5cm}}
+\textbf{Article de référence} & M. Tomer, M. Kumar, \emph{Knowledge-Based Systems} 240 (2022) 108108 \\
+\textbf{Données} & CNN / Daily Mail v3.0.0 — jusqu'à 249\,337 articles d'entraînement, 2\,000 de test (CNN + Daily Mail) \\
+\textbf{Entraînement} & Google Colab (v1) puis Kaggle, 2 GPU NVIDIA T4 (v2, v3) \\
+\textbf{Réalisé par} & YAAKOUB OULHA \\
+ & Mohamed KOUSSAIR \\
+ & Mohamed ZAHAR \\
+\end{tabular}
+\vfill
+{\large Décembre 2026\par}
+\end{titlepage}
+
+% =====================================================================================  RÉSUMÉ
+\section*{Résumé}
+Ce projet ré-implémente intégralement le système de résumé automatique STV-BEATS (Tomer \& Kumar, 2022), qui combine
+des \emph{skip-thought vectors}, un autoencodeur profond LSTM pour un résumé extractif intermédiaire, puis un
+bi-encodeur GRU à attention pour un résumé abstractif. Chaque étape du traitement est reliée au cours (Chap.~1 à 3) :
+choix et analyse des données, nettoyage, segmentation, tokenisation, normalisation, stemming et lemmatisation,
+représentations One-hot / BoW / TF-IDF / Word2Vec, puis représentations de phrases apprises.
+
+Le projet a connu trois versions. La \textbf{v1} (20\,000 articles) a révélé un biais : en prenant les premiers
+articles du jeu de données, qui est ordonné, nous n'utilisions que des articles CNN. La \textbf{v2} (100\,000 articles CNN + Daily Mail,
+Kaggle, 2 GPU) corrige ce biais et ajoute un mécanisme de copie ; notre Lead-3 retrouve alors exactement la valeur de la
+littérature (40,43 contre 40,34), ce qui valide notre mesure. La \textbf{v3} prolonge l'entraînement à \textbf{249\,337 articles},
+l'échelle de l'article, avec dropout, coverage et réglage de la longueur des résumés. Sur 2\,000 articles de test, le résumé
+abstractif atteint \textbf{37,44 / 13,44 / 30,83} (ROUGE-1 / 2 / Lsum), au-dessus d'ABS et sous PGC, avec 97,5\,\% de mots
+présents dans la source. Les 45,5 publiés par l'article restent hors d'atteinte ; nous discutons les zones d'ombre de son protocole.
+
+Nous montrons que le seuil de nouveauté de l'article ($\delta=1$) rend ce terme constant (99,5\,\% des phrases).
+Notre contribution \textbf{SkipFlow} auto-calibre ce seuil et réutilise les décodeurs skip-thought, jetés par l'article,
+comme modèle d'enchaînement du discours. Une ablation montre que son gain en ROUGE extractif (40,26, au niveau
+de Lead-3) vient du bonus de position, et non du terme de cohérence (36,00 sans ce bonus, contre 36,28 pour l'article).
+Chaque étape est illustrée pas à pas par des diagrammes commentés. Le code est fourni avec ses tests, un rapport HTML
+interactif, une application Streamlit et des notebooks Kaggle ; il fonctionne sous macOS comme sous Windows.
+
+\medskip\noindent\textbf{Mots-clés :} résumé automatique, skip-thought vectors, autoencodeur LSTM, bi-encodeur, attention,
+ROUGE, TF-IDF, Word2Vec, cohérence discursive.
+
+\tableofcontents
+\newpage
+
+% =====================================================================================  1. INTRODUCTION
+\section{Introduction}
+\subsection{Contexte}
+Le volume de texte produit chaque jour (presse, rapports, réseaux sociaux) rend la lecture exhaustive impossible.
+Le \emph{résumé automatique} vise à produire un texte court qui conserve l'information essentielle d'un document.
+On distingue deux familles :
+\begin{itemize}
+  \item le résumé \textbf{extractif}, qui sélectionne des phrases du document : fidèle mais souvent peu cohésif ;
+  \item le résumé \textbf{abstractif}, qui génère de nouvelles phrases : plus naturel mais exposé aux
+        \emph{hallucinations} (contenu absent de la source).
+\end{itemize}
+STV-BEATS est un système \emph{hybride} : un résumé extractif intermédiaire sert d'entrée à un générateur abstractif.
+
+\subsection{Objectifs du projet}
+\begin{enumerate}
+  \item Ré-implémenter fidèlement STV-BEATS à partir de l'article (équations 1 à 15).
+  \item Rendre \textbf{visible et explicable} chaque étape du processus NLP, en suivant le cours : choix des données,
+        pré-traitement, représentations vectorielles, apprentissage, évaluation.
+  \item Apporter une \textbf{valeur ajoutée originale} et l'évaluer honnêtement.
+  \item Livrer un code reproductible, testé et portable (macOS / Windows).
+\end{enumerate}
+
+\subsection{Contributions}
+\begin{itemize}
+  \item Une ré-implémentation complète en PyTorch : skip-thought uni/bi/combine, expansion de vocabulaire, autoencodeur LSTM,
+        scores SentRev / SentNov / FinalScore, bi-encodeur GRU à importance $\mu$, ré-encodage par étapes et beam search.
+  \item La démonstration (théorique et empirique) que $\delta=1$ neutralise le score de nouveauté de l'article.
+  \item \textbf{SkipFlow} : seuil $\delta^\ast$ auto-calibré, matrice de transition PMI issue des décodeurs skip-thought,
+        sélection \emph{Flow-MMR} et traçabilité/fidélité du résumé abstractif.
+  \item Le diagnostic d'un biais de données (corpus 100\,\% CNN) et sa correction, validée par un Lead-3 identique à la littérature.
+  \item Une version à l'échelle de l'article (249\,337 articles, 2 GPU) avec copie, coverage, dropout et réglages sur la validation.
+  \item Une analyse critique du protocole d'évaluation de l'article.
+  \item Un rapport HTML pas-à-pas et une application Streamlit qui exécutent le pipeline sur n'importe quel article.
+\end{itemize}
+
+% =====================================================================================  2. ARTICLE
+\section{L'article de référence : STV-BEATS}
+\subsection{Architecture générale}
+Le système fonctionne en deux phases (figure~\ref{fig:pipeline}).
+
+\textbf{Phase 1 — résumé extractif intermédiaire.} Chaque phrase $s_i$ est encodée en un vecteur skip-thought $v_i$.
+La séquence $(v_1,\dots,v_n)$ d'un document passe dans un autoencodeur LSTM dont le \emph{bottleneck} $D$ résume le document.
+On calcule aussi $D'_i$, le bottleneck du document privé de la phrase $i$. Deux scores en découlent :
+\begin{align}
+\text{SentRev}_i &= 1-\cos(D, D'_i) \label{eq:rev}\\[2pt]
+\text{SentNov}_i &= \begin{cases}
+ 1 & \text{si } \max_{j\neq i}\text{Sim}(s_i,s_j) < \delta\\
+ 1 & \text{si } \max_{j\neq i}\text{Sim}(s_i,s_j) \ge \delta \text{ et } \text{SentRev}_i > \text{SentRev}_k\\
+ 1-\max_{j\neq i}\text{Sim}(s_i,s_j) & \text{sinon}
+\end{cases} \label{eq:nov}\\[2pt]
+\text{FinalScore}_i &= \alpha\,\text{SentRev}_i + \beta\,\text{SentNov}_i ,\qquad \alpha=\beta=0{,}5,\ \delta=1 \label{eq:final}
+\end{align}
+où $k=\arg\max_{j\neq i}\text{Sim}(s_i,s_j)$. Les phrases de meilleur score forment un résumé d'environ un tiers du document.
+
+\textbf{Phase 2 — résumé abstractif.} Un \emph{bi-encodeur} lit le résumé intermédiaire :
+un encodeur primaire Bi-GRU produit les états $h^p_t$, et un encodeur secondaire GRU pondère chaque état par un
+poids d'importance $\mu_t$ qui dépend de sa saillance et de sa redondance. Un décodeur GRU avec attention de Bahdanau
+génère le résumé. Toutes les $t$ étapes, l'encodeur secondaire est ré-exécuté en tenant compte de ce qui a déjà été généré.
+
+\subsection{Résultats publiés}
+Sur CNN/Daily Mail, l'article rapporte ROUGE-1 / 2 / L = 45,53 / 23,52 / 39,10, devant ABS, PGC, SummCoder, DEATS et HH-ATS
+(tableau~\ref{tab:paper}). Ces chiffres sont obtenus avec 249\,337 articles, des vecteurs de 4\,800 dimensions et plusieurs
+jours de calcul GPU.
+
+\begin{table}[H]\centering\small
+\caption{Résultats du Tableau 2 de l'article (CNN/Daily Mail).}\label{tab:paper}
+\begin{tabular}{lccc}\toprule
+Système & ROUGE-1 & ROUGE-2 & ROUGE-L\\\midrule
+ABS & 35,46 & 13,30 & 32,65\\ PGC & 39,53 & 17,28 & 36,38\\ SummCoder & 41,20 & 18,78 & 37,96\\
+DEATS & 40,85 & 18,08 & 37,13\\ HH-ATS & 43,16 & 20,32 & 39,10\\ \textbf{STV-BEATS} & \textbf{45,53} & \textbf{23,52} & \textbf{39,10}\\\bottomrule
+\end{tabular}
+\end{table}
+
+% ---- diagramme du pipeline
+\begin{figure}[t]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm,
+  box/.style={draw=#1,fill=#1!8,rounded corners=3pt,minimum height=9mm,text width=25mm,align=center,font=\footnotesize,execute at begin node={\hyphenpenalty=10000\relax}},
+  box/.default=accent, ar/.style={-{Latex[length=2mm]},thick,color=ink2}]
+\node[box=ink2] (data) {\textbf{0. Données}\\CNN/DM, EDA};
+\node[box=ink2,right=of data] (clean) {\textbf{1. Nettoyage}\\HTML, URL, en-têtes};
+\node[box=ink2,right=of clean] (tok) {\textbf{2. Tokenisation}\\phrases + mots};
+\node[box=ink2,right=of tok] (norm) {\textbf{3. Normalisation}\\stopwords,\\stem / lemme};
+\node[box,below=8mm of norm] (rep) {\textbf{4. Représentations}\\BoW, TF-IDF, CBOW};
+\node[box,left=of rep] (stv) {\textbf{5. Skip-thought}\\uni + bi = 1024 d};
+\node[box,left=of stv] (ae) {\textbf{6. Autoencodeur}\\LSTM : $D$, $D'_i$};
+\node[box,left=of ae] (score) {\textbf{7. Scores}\\Rev, Nov, Final};
+\node[box=accent2,below=8mm of score] (flow) {\textbf{$\star$ SkipFlow}\\$\delta^\ast$, PMI, Flow-MMR};
+\node[box,right=of flow] (inter) {\textbf{8. Résumé}\\intermédiaire ($\approx$1/3)};
+\node[box,right=of inter] (abs) {\textbf{9. Bi-encodeur}\\GRU + attention + $\mu$};
+\node[box=accent3,right=of abs] (eval) {\textbf{10. Évaluation}\\ROUGE-1/2/L};
+\draw[ar] (data)--(clean); \draw[ar] (clean)--(tok); \draw[ar] (tok)--(norm); \draw[ar] (norm)--(rep);
+\draw[ar] (rep)--(stv); \draw[ar] (stv)--(ae); \draw[ar] (ae)--(score); \draw[ar] (score)--(flow);
+\draw[ar] (flow)--(inter); \draw[ar] (inter)--(abs); \draw[ar] (abs)--(eval);
+\end{tikzpicture}
+\caption{Pipeline complet du projet. En gris : pré-traitement (Chap.~2) ; en bleu : représentations et modèles
+(Chap.~3 et article) ; en orange : contribution SkipFlow ; en vert : évaluation.}\label{fig:pipeline}
+\end{figure}
+
+% =====================================================================================  3. DONNÉES
+\section{Étape 0 — Choix et analyse des données (Chap.~1)}
+\encadre{boxbg}{\textbf{Article de démonstration.} Les figures marquées « pas à pas » suivent un même article réel du jeu de test (n\textsuperscript{o}~0, adhésion de la Palestine à la Cour pénale internationale : 3\,610 caractères, 27 phrases). Elles sont produites par le modèle \textbf{v1} (20\,000 articles), celui qui a servi au diagnostic : les défauts qu'elles montrent (biais de récence, phrase de crédits) ont motivé les versions v2 et v3 (§\ref{sec:v23}). Elles proviennent du rapport interactif \texttt{outputs/report.html}, que l'application régénère pour n'importe quel texte.}
+\subsection{Justification du choix}
+Le cours rappelle qu'un projet NLP commence par la définition de la tâche et le choix d'un corpus adapté.
+Nous avons retenu \textbf{CNN/Daily Mail v3.0.0} (Hugging Face \texttt{abisee/cnn\_dailymail}) :
+\begin{itemize}
+  \item c'est le corpus utilisé par l'article (§5.1), ce qui permet une comparaison directe ;
+  \item chaque article est associé à des \emph{highlights} rédigés par des journalistes, qui servent de résumé de référence ;
+  \item il est public, volumineux (287\,k articles d'entraînement) et en anglais standard.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Corpus envisagés.}
+\begin{tabularx}{\linewidth}{lYl}\toprule
+Corpus & Caractéristiques & Décision\\\midrule
+CNN/Daily Mail & 312\,k articles, résumés de 3–4 phrases, multi-phrases & \textbf{retenu}\\
+DUC 2002 / 2004 & quelques centaines de documents, résumés experts & licence NIST ; chargeur fourni (\texttt{load\_duc})\\
+XSum & résumé d'une seule phrase, très abstractif & incompatible avec la phase extractive\\
+Gigaword & titre à partir de la 1re phrase & document trop court pour l'autoencodeur\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Analyse exploratoire (EDA)}
+Les données sont lues en \emph{streaming} puis mises en cache localement (\texttt{data/cnndm\_20000\_300.json}).
+\begin{table}[H]\centering\small
+\caption{Statistiques du corpus de la v1 (les 20\,000 premiers articles du jeu Hugging Face).}
+\begin{tabular}{lcc}\toprule
+ & Entraînement & Test\\\midrule
+Articles & 20\,000 & 300\\
+Mots par article (moyenne / médiane) & 597 / 533 & 542 / 448\\
+Mots par résumé de référence (moyenne) & 44,4 & 34,6\\
+Taux de compression (résumé / article) & 9,8\,\% & 8,7\,\%\\
+Documents conservés après pré-traitement ($\ge 3$ phrases) & 19\,992 & —\\
+Triplets $(s_{i-1}, s_i, s_{i+1})$ pour skip-thought & 485\,103 & —\\\bottomrule
+\end{tabular}
+\end{table}
+Un résumé de référence fait donc environ un dixième de l'article : la tâche demande une forte compression.
+
+\encadre{warnbg}{\textbf{Biais découvert après la v1.} Le jeu Hugging Face est \emph{ordonné} : tous les articles CNN, puis tous
+les articles Daily Mail. En prenant les $n$ premiers, nos 20\,000 articles d'entraînement et nos 300 articles de test étaient
+presque tous CNN, alors que le test standard est à environ 90\,\% Daily Mail. Les versions v2 et v3 tirent un
+\textbf{échantillon aléatoire} (graine fixe) sur tout le corpus. Les résumés Daily Mail sont plus longs (52 mots en moyenne
+sur notre test v3) : les chiffres de la v1 ne sont donc pas comparables à ceux de la littérature (§\ref{sec:v23}).}
+Le rapport HTML présente aussi la distribution des longueurs et un nuage de mots.
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{figures/pas_eda.png}
+\caption{Pas à pas — distribution des longueurs sur un échantillon de 1\,000 articles d'entraînement.
+À gauche les articles, à droite les résumés de référence (\emph{highlights}).}\label{fig:eda}
+\end{figure}
+La figure~\ref{fig:eda} montre deux distributions très différentes :
+\begin{itemize}
+  \item \textbf{les articles} ont une distribution asymétrique à droite, avec un mode vers 300–400 mots et une queue
+        jusqu'à 1\,700 mots. Cela justifie la limite de 40 phrases par document (\texttt{max\_sentences}), qui évite que
+        quelques très longs articles dominent le temps de calcul ;
+  \item \textbf{les résumés} sont concentrés entre 30 et 55 mots, quelle que soit la longueur de l'article. Le résumé visé
+        a donc une longueur presque fixe : plus l'article est long, plus la compression demandée est forte.
+\end{itemize}
+Les pics réguliers de l'histogramme des \emph{highlights} viennent de leur format : 3 ou 4 puces de longueur similaire.
+
+
+% =====================================================================================  4. PRÉ-TRAITEMENT
+\section{Étapes 1 à 3 — Pré-traitement (Chap.~2)}
+Module \texttt{stvbeats/preprocessing.py}. Chaque transformation est tracée et affichée dans le rapport HTML sur un
+article de démonstration.
+
+\subsection{Nettoyage}
+Dans l'ordre :
+\begin{enumerate}
+  \item suppression des balises HTML et des URL ;
+  \item suppression des en-têtes d'agence (« (CNN) -- », « By . Daily Mail Reporter . ») ;
+  \item conversion des emojis en texte (\texttt{emoji.demojize}) ;
+  \item expansion des contractions (\texttt{contractions.fix} : \emph{don't} $\to$ \emph{do not}) ;
+  \item normalisation des espaces.
+\end{enumerate}
+Le tableau~\ref{tab:clean} trace chaque transformation sur l'article de démonstration.
+\begin{table}[H]\centering\small
+\caption{Pas à pas — trace du nettoyage sur l'article de démonstration.}\label{tab:clean}
+\begin{tabular}{lcc}\toprule
+Transformation & Effet & Caractères\\\midrule
+texte original & — & 3\,612\\
+balises HTML supprimées & inchangé & 3\,612\\
+URL et e-mails supprimés & inchangé & 3\,612\\
+en-tête « (CNN) » supprimé & \textbf{modifié} & 3\,607\\
+emojis $\to$ texte & inchangé & 3\,607\\
+contractions développées & \textbf{modifié} & 3\,610\\
+espaces superflus supprimés & inchangé & 3\,610\\\bottomrule
+\end{tabular}
+\end{table}
+Seules deux étapes modifient ce texte : la suppression de l'en-tête d'agence, qui ne doit pas être choisie comme
+« phrase » du résumé, et le développement des contractions, qui ajoute 3 caractères. Les autres étapes sont des
+garde-fous : elles ne changent rien sur un article propre, mais protègent le pipeline face à un texte collé depuis le web.
+
+
+\subsection{Segmentation et tokenisation}
+La segmentation en phrases utilise \texttt{nltk.sent\_tokenize} (modèle Punkt), la tokenisation \texttt{word\_tokenize}.
+Comme dans le cours, nous comparons sur le même texte \texttt{str.split}, \texttt{TreebankWordTokenizer},
+\texttt{WordPunctTokenizer}, \texttt{WhitespaceTokenizer} et spaCy. Par exemple, « U.S. » et « \$3.5 » sont
+découpés différemment : c'est ce qui motive le choix de Treebank/Punkt, robustes aux abréviations.
+
+\begin{table}[H]\centering\small
+\caption{Pas à pas — tokenisation de la première phrase de l'article de démonstration.}\label{tab:tok}
+\begin{tabular}{lc}\toprule
+Tokeniseur & Nombre de tokens\\\midrule
+\texttt{str.split()}, \texttt{WhitespaceTokenizer} & 28\\
+\texttt{nltk.word\_tokenize}, \texttt{TreebankWordTokenizer}, \texttt{WordPunctTokenizer}, spaCy & 30\\\bottomrule
+\end{tabular}
+\end{table}
+L'écart de deux tokens (tableau~\ref{tab:tok}) vient de la ponctuation. Un découpage sur les espaces laisse
+« Court, » et « territories. » collés à leur virgule ou à leur point. On obtient alors des mots distincts de « Court »
+et « territories », ce qui gonfle artificiellement le vocabulaire. Les tokeniseurs linguistiques isolent la ponctuation.
+Sur la segmentation en phrases, les trois méthodes testées trouvent 8 phrases dans les 1\,200 premiers caractères.
+Cet article ne contient pas d'abréviation piège ; \texttt{sent\_tokenize} reste le choix sûr pour le reste du corpus.
+
+
+\subsection{Normalisation, stemming et lemmatisation}
+Mise en minuscules, suppression de la ponctuation et des \emph{stopwords} NLTK, puis comparaison du
+\textbf{stemming de Porter} (\emph{studies} $\to$ \emph{studi}) et de la \textbf{lemmatisation spaCy}
+(\emph{studies} $\to$ \emph{study}). Conformément à l'article (§4.1), les phrases de moins de 5 mots sont supprimées.
+L'étiquetage morpho-syntaxique (POS), l'analyse en dépendances (\texttt{displacy}) et les entités nommées sont
+calculés et visualisés.
+
+\begin{table}[H]\centering\small
+\caption{Pas à pas — chaîne de normalisation sur la phrase 1 (« The Palestinian Authority officially became the
+123rd member of the International Criminal Court on Wednesday, a step that gives the court jurisdiction over alleged
+crimes in Palestinian territories. »).}\label{tab:norm}
+\begin{tabularx}{\linewidth}{lcY}\toprule
+Étape & Tokens & Extrait\\\midrule
+\texttt{word\_tokenize} & 30 & The, Palestinian, Authority, officially, became, the, 123rd, \dots\\
+minuscules & 30 & the, palestinian, authority, officially, became, the, 123rd, \dots\\
+sans ponctuation & 28 & (la virgule et le point final disparaissent)\\
+sans stopwords & 18 & palestinian, authority, officially, became, 123rd, member, international, \dots\\
+stemming de Porter & 18 & palestinian, author, offici, becam, 123rd, member, intern, crimin, court, \dots\\
+lemmatisation spaCy & 18 & palestinian, authority, officially, become, 123rd, member, international, \dots\\\bottomrule
+\end{tabularx}
+\end{table}
+Le tableau~\ref{tab:norm} montre ce que coûte chaque étape :
+\begin{itemize}
+  \item \textbf{les stopwords} représentent 10 des 28 mots (36\,\%) ;
+  \item \textbf{le stemming} est agressif : il ramène \emph{authority} à \emph{author}, ce qui confond deux mots de sens
+        différents, et produit des formes qui ne sont pas des mots (\emph{offici}, \emph{becam}) ;
+  \item \textbf{la lemmatisation} renvoie des mots du dictionnaire (\emph{became} $\to$ \emph{become}) et garde
+        \emph{authority} intact, mais coûte une analyse spaCy complète.
+\end{itemize}
+Nous gardons le stemming pour la vue « article », comme le fait l'article (§4.1). Il est rapide, et les confusions
+qu'il crée pèsent peu sur un comptage de mots. Sur tout l'article, la vue « réseau » compte 574 tokens et la vue
+« article » 331 : le filtrage retire 42\,\% des tokens. Aucune des 27 phrases n'a moins de 5 mots.
+
+\begin{table}[H]\centering\small
+\caption{Pas à pas — analyse morpho-syntaxique (spaCy) des premiers mots et entités nommées de l'article.}\label{tab:pos}
+\begin{tabular}{lllll}\toprule
+Token & POS & Tag & Dépendance & Tête\\\midrule
+The & DET & DT & det & Authority\\
+Palestinian & PROPN & NNP & compound & Authority\\
+Authority & PROPN & NNP & nsubj & became\\
+officially & ADV & RB & advmod & became\\
+became & VERB & VBD & ROOT & became\\
+123rd & ADJ & JJ & amod & member\\
+member & NOUN & NN & attr & became\\\bottomrule
+\end{tabular}
+\\[4pt]
+\begin{tabularx}{\linewidth}{lY}\toprule
+Type & Entités détectées\\\midrule
+ORG & The Palestinian Authority, the International Criminal Court, ICC, Rome Statute\\
+GPE & The Hague, Netherlands, East Jerusalem, Israel, the United States, Palestine\\
+PERSON & Riad al-Malki, Kuniko Ozaki, Balkees Jarrah, Benjamin Netanyahu\\
+DATE & Wednesday, January, June 13, 2014, Later that month, today\\\bottomrule
+\end{tabularx}
+\end{table}
+L'arbre de dépendances retrouve la structure de la phrase : le sujet \emph{Authority} (\texttt{nsubj}) dépend du verbe
+racine \emph{became} (\texttt{ROOT}), dont l'attribut est \emph{member}. Les entités nommées résument à elles seules
+« qui, où, quand » : c'est l'information que tout bon résumé de presse doit conserver.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{figures/pas_wordcloud.png}
+\caption{Pas à pas — nuage de mots de l'article de démonstration (tokens normalisés, taille proportionnelle à la fréquence).}\label{fig:wc}
+\end{figure}
+Le nuage de mots (figure~\ref{fig:wc}) fait ressortir le sujet (\emph{icc}, \emph{court}, \emph{palestine},
+\emph{palestinian}, \emph{state}). Il montre aussi une limite de la liste de stopwords : \emph{said}, verbe de citation
+omniprésent dans la presse, est le mot le plus fréquent alors qu'il ne porte aucune information sur le sujet. C'est
+précisément ce que corrige la pondération IDF de la section suivante.
+
+
+\subsection{Deux vues des tokens : un choix justifié}
+\encadre{boxbg}{\textbf{Vue « article »} : stopwords supprimés + stems. Utilisée pour One-hot, BoW et TF-IDF, exactement comme §4.1.\\
+\textbf{Vue « réseau »} : minuscules, sans ponctuation, stopwords \emph{conservés}. Utilisée par les GRU/LSTM.\\
+Un décodeur doit régénérer des phrases grammaticales. Supprimer \emph{not}, \emph{no} ou \emph{the} casse la syntaxe
+et peut inverser le sens (« the deal was \emph{not} approved »).}
+
+% =====================================================================================  5. REPRÉSENTATIONS
+\section{Étape 4 — Représentations vectorielles (Chap.~3)}
+Module \texttt{stvbeats/representations.py}.
+\subsection{Représentations creuses}
+\textbf{One-hot}, \textbf{sac de mots} (BoW) et \textbf{TF-IDF} sont implémentés à la main, avec la formule du cours :
+\[
+\text{TF-IDF}(t,d)=\text{tf}(t,d)\times\left(\ln\frac{1+N}{1+\text{df}(t)}+1\right).
+\]
+Un test unitaire retrouve les valeurs des diapositives (IDF(\emph{nlp}) = 1,287, IDF(\emph{analyzes}) = 1,693,
+TF-IDF(\emph{nlp}, $d_2$) = 2,574) et vérifie l'égalité avec \texttt{sklearn.TfidfVectorizer}. Ces représentations
+alimentent la baseline « TF-IDF centroïde » : on garde les phrases les plus proches (cosinus) du vecteur moyen du document.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/pas_onehot_bow_tfidf.png}
+\caption{Pas à pas — les trois représentations creuses du cours sur les 5 premières phrases de l'article de démonstration.}\label{fig:sparse}
+\end{figure}
+La figure~\ref{fig:sparse} montre l'évolution des représentations creuses vues en cours :
+\begin{itemize}
+  \item \textbf{One-hot} (à gauche) : chaque mot de la phrase 1 est une ligne avec un seul 1. La représentation ne
+        dit rien de la proximité entre mots, et sa taille est celle du vocabulaire. On voit que \emph{court} et
+        \emph{palestinian} apparaissent deux fois, sur deux lignes identiques.
+  \item \textbf{Sac de mots} (au centre) : une ligne par phrase, chaque case compte les occurrences. L'ordre des mots est
+        perdu, mais les recouvrements apparaissent : \emph{court} est présent dans S1, S2 et S5.
+  \item \textbf{TF-IDF} (à droite) : un mot présent dans beaucoup de phrases, comme \emph{court} ou \emph{palestinian},
+        est atténué par l'IDF. Les mots propres à une phrase, comme \emph{ceremony} ou \emph{netherlands} dans S2, sont
+        renforcés. C'est exactement l'intuition « fréquent localement, rare globalement » du cours.
+\end{itemize}
+Ces matrices sont très creuses : la majorité des cases valent 0. C'est ce qui motive le passage aux représentations
+denses (Word2Vec), puis aux représentations de phrases (skip-thought).
+
+
+\subsection{Word2Vec}
+\begin{itemize}
+  \item \textbf{From scratch} (NumPy) : CBOW et Skip-gram en suivant les étapes 1 à 9 du cours (paires contexte/cible,
+        couche cachée, softmax, rétro-propagation). Le rapport montre les paires d'entraînement pour une fenêtre de 2.
+  \item \textbf{gensim CBOW} sur tout le corpus : 82\,831 mots $\times$ 100 dimensions. Ces vecteurs servent à
+        l'\emph{expansion de vocabulaire} des skip-thought (§\ref{sec:stv}).
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\linewidth]{figures/pas_word2vec.png}
+\caption{Pas à pas — perte d'entraînement de Word2Vec implémenté \emph{from scratch} sur l'exemple du cours.}\label{fig:w2v}
+\end{figure}
+La figure~\ref{fig:w2v} montre l'apprentissage des deux variantes du cours sur le petit corpus d'exemple
+(« text data needs preprocessing operations\dots »), avec une fenêtre de 2 :
+\begin{itemize}
+  \item \textbf{CBOW} prédit le mot central à partir de la moyenne de son contexte (par exemple « data needs » $\to$ « text »).
+        Il n'y a qu'une prédiction par position : la perte est plus faible et descend régulièrement.
+  \item \textbf{Skip-gram} fait l'inverse (« text » $\to$ « data », « needs »). Il fait une prédiction par mot de contexte,
+        d'où une perte totale plus élevée. Le plateau vers 38 vient de l'ambiguïté du corpus : un même mot central a
+        plusieurs voisins possibles, qu'aucun modèle ne peut tous prédire avec certitude.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Plus proches voisins (cosinus) dans l'espace CBOW appris sur le corpus CNN/Daily Mail.}\label{tab:nn}
+\begin{tabularx}{\linewidth}{lY}\toprule
+Mot & Voisins les plus proches\\\midrule
+police & authorities (0,77), investigators (0,71), detectives (0,70), prosecutors (0,64)\\
+money & cash (0,75), donations (0,71), funds (0,70), taxes (0,68), dollars\\
+school & college (0,75), schools (0,66), classes (0,64), graduate (0,57)\\
+football & soccer (0,77), sport (0,75), tennis (0,73), rugby (0,72), basketball\\
+said & says (0,77), added (0,73), told (0,66), noted (0,65), acknowledged\\\bottomrule
+\end{tabularx}
+\end{table}
+Sur le vrai corpus (tableau~\ref{tab:nn}), CBOW place côte à côte des mots de même sens (\emph{money}/\emph{cash}),
+de même catégorie (\emph{football}/\emph{soccer}/\emph{tennis}) ou de même rôle (\emph{said}/\emph{added}/\emph{told}).
+C'est cette géométrie qui permet l'expansion de vocabulaire : un mot rare, inconnu du réseau skip-thought, hérite de la
+position de ses voisins.
+
+La similarité cosinus est utilisée partout : voisins sémantiques, redondance entre phrases, pertinence.
+
+% =====================================================================================  6. MODÈLES
+\section{Étapes 5 à 9 — Modèles}
+\subsection{Skip-thought vectors}\label{sec:stv}
+Un encodeur GRU lit la phrase $s_i$. Deux décodeurs GRU conditionnés par son état final apprennent à régénérer
+$s_{i-1}$ et $s_{i+1}$. Après entraînement, l'état final de l'encodeur est la représentation de la phrase.
+\begin{itemize}
+  \item \textbf{uni-skip} : GRU unidirectionnel, 512 dimensions (17,4\,M paramètres) ;
+  \item \textbf{bi-skip} : GRU bidirectionnel, $2\times 256$ dimensions (17,0\,M paramètres) ;
+  \item \textbf{combine-skip} : concaténation des deux, soit $v_i\in\mathbb{R}^{1024}$.
+\end{itemize}
+Comme dans l'article : vocabulaire de 20\,000 mots, Adam, lots de 128, écrêtage du gradient à 10,
+initialisation orthogonale des matrices récurrentes.
+\textbf{Expansion de vocabulaire} : une application linéaire $W$ est apprise par moindres carrés entre l'espace CBOW
+et l'espace des embeddings du réseau. Elle permet d'encoder 62\,839 mots supplémentaires
+($R^2\approx0{,}22$ : une projection grossière mais utile pour les mots rares).
+Sur l'article de démonstration, le taux de mots inconnus passe de \textbf{4,0\,\%} à \textbf{1,6\,\%} grâce à cette
+expansion (le vocabulaire utilisable passe de 20\,000 à 82\,839 mots).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/pas_skipthought.png}
+\caption{Pas à pas — à gauche, perte skip-thought pendant l'entraînement (somme des entropies croisées des décodeurs
+\emph{prev} et \emph{next}) ; à droite, projection ACP des 27 vecteurs combine-skip de l'article de démonstration.
+Couleurs : bleu = phrase choisie par l'article, orange = par SkipFlow, vert = par les deux, gris = non choisie.
+Les traits relient les phrases consécutives.}\label{fig:stv}
+\end{figure}
+\textbf{Courbe d'apprentissage.} La perte chute rapidement de 15 à 10 au cours de la première époque, puis progresse
+lentement jusqu'à 8,7. Le décrochage brutal vers le pas 3\,800 marque la fin de la première époque : le dernier lot,
+incomplet et très court, donne une perte anormalement basse. Ce n'est pas un vrai progrès. Les courbes uni-skip et
+bi-skip sont presque superposées : les deux encodeurs apprennent au même rythme.
+
+\textbf{Espace des phrases.} Dans la projection ACP, les phrases d'un même registre se rapprochent. Les phrases sur
+le conflit et l'opposition d'Israël et des États-Unis (5 : « Israel and the United States\dots opposed », 23 : « The war
+between Israel and Hamas\dots ») sont à droite. Les déclarations rapportées et la phrase de crédits (11, 22, 26) sont à
+gauche. Les traits entre phrases consécutives se croisent beaucoup : l'article passe sans cesse d'un
+thème à l'autre, ce qui rend la sélection de phrases qui s'enchaînent difficile.
+
+
+\subsection{Autoencodeur profond LSTM}
+L'encodeur LSTM (256 unités) lit la séquence $(v_1,\dots,v_n)$. Son dernier état est projeté en un bottleneck
+$z=\tanh(Wh+s)\in\mathbb{R}^{128}$ (Eq.~1). Le décodeur répète $z$ et reconstruit la séquence (Eq.~2), avec une perte MSE masquée.
+Les lots sont de longueur variable (\emph{packed sequences}). L'entraînement inclut des variantes « une phrase retirée »,
+pour que $D'_i$ soit calculé sur des entrées vues pendant l'apprentissage.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/pas_autoencodeur.png}
+\caption{Pas à pas — à gauche, MSE de reconstruction par époque ; au centre, les 40 premières dimensions du
+bottleneck $z_i$ de chaque phrase de l'article de démonstration ; à droite, pertinence brute $1-\cos(D,D'_i)$ :
+de combien le résumé du document change quand on retire la phrase $i$.}\label{fig:ae}
+\end{figure}
+La figure~\ref{fig:ae} se lit de gauche à droite :
+\begin{itemize}
+  \item \textbf{La MSE} diminue régulièrement sur 15 époques, de $7{,}6\times10^{-4}$ à $6{,}0\times10^{-4}$, sans
+        sur-apprentissage visible.
+  \item \textbf{Le bottleneck} est très structuré par lignes : certaines dimensions (par exemple 11, 28 et 30) prennent
+        la même valeur pour presque toutes les phrases. Elles encodent ce qui est commun à l'article (le sujet), tandis
+        que les autres varient d'une phrase à l'autre. C'est bien le rôle attendu d'une représentation de document.
+  \item \textbf{La pertinence brute} est presque partout entre 0,002 et 0,013, avec un pic très net (0,030) pour la
+        \emph{dernière} phrase (« CNN's Vasco Cotovio\dots contributed to this report »). Cette phrase n'a aucune
+        valeur informative, mais elle est lue en dernier par le LSTM, dont l'état final dépend surtout des dernières
+        entrées. C'est le \textbf{biais de récence} de l'architecture, visible ici sur un seul document, et la raison
+        pour laquelle cette phrase de crédits se retrouvait dans les résumés extractifs de la v1 (corrigé en v2, §\ref{sec:v23}).
+\end{itemize}
+
+
+\subsection{Scores extractifs}
+Les équations~\eqref{eq:rev}–\eqref{eq:final} sont implémentées telles quelles. SentRev est normalisé min-max par document,
+car $1-\cos$ prend ses valeurs dans $[0,2]$ alors que l'article annonce $[0,1]$. Les phrases sont ensuite choisies par score
+décroissant jusqu'à un tiers des mots du document.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/pas_scores.png}
+\caption{Pas à pas — à gauche, distribution des similarités cosinus entre toutes les paires de phrases de l'article de
+démonstration, avec le seuil de l'article ($\delta=1$, rouge) et le seuil auto-calibré de SkipFlow ($\delta^\ast=0{,}837$,
+vert) ; à droite, scores par phrase.}\label{fig:scores}
+\end{figure}
+La figure~\ref{fig:scores} est la démonstration visuelle du défaut de l'article :
+\begin{itemize}
+  \item \textbf{À gauche}, aucune paire de phrases ne dépasse une similarité de 0,94. Le seuil $\delta=1$ (en rouge) est
+        hors de la distribution : la condition $\max\text{Sim}<\delta$ est toujours vraie.
+  \item \textbf{À droite}, les points rouges ($\text{SentNov}$ avec $\delta=1$) valent tous exactement 1. Le terme de
+        nouveauté ajoute donc la même constante $\beta$ à toutes les phrases, et le classement ne dépend plus que de
+        $\text{SentRev}$ (barres bleues).
+  \item Avec $\delta^\ast$ (barres vertes), les phrases réellement redondantes avec une autre plus pertinente reçoivent
+        une nouveauté faible ($1-\max\text{Sim}\approx0{,}05$ à $0{,}15$) et sont pénalisées.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Pas à pas — scores des premières phrases de l'article de démonstration. Rev = SentRev normalisé ;
+Final = FinalScore de l'article ($\alpha=\beta=0{,}5$, $\delta=1$).}\label{tab:scores}
+\begin{tabularx}{\linewidth}{cYccccc}\toprule
+\# & Début de la phrase & Rev & Nov ($\delta=1$) & Nov ($\delta^\ast$) & Final & Choisie\\\midrule
+0 & The Palestinian Authority officially became the 123rd member\dots & 0,13 & 1,00 & 1,00 & 0,56 & oui\\
+1 & The formal accession was marked with a ceremony at The Hague\dots & 0,31 & 1,00 & 1,00 & 0,66 & oui\\
+2 & The Palestinians signed the ICC's founding Rome Statute\dots & 0,06 & 1,00 & 0,06 & 0,53 & \\
+3 & Later that month, the ICC opened a preliminary examination\dots & 0,06 & 1,00 & 1,00 & 0,53 & \\
+4 & As members of the court, Palestinians may be subject to\dots & 0,07 & 1,00 & 0,10 & 0,54 & \\\bottomrule
+\end{tabularx}
+\end{table}
+Le tableau~\ref{tab:scores} montre l'effet concret du seuil. La phrase 2 répète presque la phrase 0. Avec $\delta=1$,
+elle garde une nouveauté de 1 ; avec $\delta^\ast$, sa nouveauté tombe à 0,06, ce qui l'écarte du résumé. Avec
+$\delta=1$, tous les scores finaux sont compris entre 0,53 et 0,66 : seule la pertinence les départage.
+
+
+\subsection{Bi-encodeur abstractif}
+\begin{itemize}
+  \item \textbf{Encodeur primaire} : Bi-GRU sur 120 tokens au plus. Le vecteur de contexte vaut
+        $C_z=\tanh(W\,\overline{h^p}+b)$.
+  \item \textbf{Encodeur secondaire} : poids d'importance $\mu_t=\sigma(g_t+\text{saillance}_t-\text{redondance}_t)$.
+        La récurrence gatée de l'Eq.~10 est calculée sous sa \textbf{forme parallèle exacte}
+        $h^s=\sum_t \mu_t\prod_{s>t}(1-\mu_s)\,c_t$ (un \emph{scan} en log-espace). Le résultat est identique,
+        et le calcul est environ 30 fois plus rapide qu'une boucle séquentielle.
+  \item \textbf{Décodeur} : GRU + attention de Bahdanau, fusion de l'Eq.~14, ré-encodage secondaire toutes les $t=5$ étapes.
+  \item \textbf{Inférence} : beam search de taille 4, blocage des trigrammes répétés, et remplacement de \texttt{<unk>}
+        par le mot source le plus regardé par l'attention.
+\end{itemize}
+Total : 20,6\,M paramètres.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/pas_attention.png}
+\caption{Pas à pas — à gauche, entropie croisée du bi-encodeur par époque ; à droite, matrice d'attention $a_{ij}$ lors de
+la génération du résumé de l'article de démonstration (lignes : mots générés ; colonnes : mots du résumé intermédiaire).}\label{fig:attn}
+\end{figure}
+\textbf{Lecture de l'attention.} Chaque ligne indique où le décodeur « regarde » quand il produit un mot. Un bon
+modèle produit une diagonale : il suit la source dans l'ordre. Ici, l'attention se concentre sur quelques colonnes
+seulement (\emph{judge}, \emph{of}, \emph{united states}), quels que soient les mots générés. Le décodeur ne s'aligne
+donc pas réellement sur la source. Il s'appuie surtout sur son modèle de langue, ce qui explique les phrases génériques
+(« says it will be a mistake\dots ») et le score de fidélité de 0,42. C'est le comportement typique d'un modèle
+séquence-à-séquence entraîné avant convergence : la perte (à gauche) diminue encore nettement à la dixième époque.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/pas_mu.png}
+\caption{Pas à pas — poids d'importance $\mu_t$ de l'encodeur secondaire pour chaque mot du résumé intermédiaire (Eq.~9).}\label{fig:mu}
+\end{figure}
+\textbf{Lecture des poids $\mu_t$.} Dans l'article, $\mu_t$ est une porte continue entre 0 et 1 qui dose l'importance
+de chaque mot. Ici, les valeurs sont presque toutes \emph{saturées} à 0 ou à 1 : la porte agit comme une sélection
+binaire de segments. Elle garde par exemple « the formal accession was marked with a ceremony », « the first step for
+the palestinians » et « that palestine is a state ». Elle écarte les incises comme « where the court is based » ou
+« judge kuniko ozaki ». Les segments retenus sont pertinents, mais la saturation indique que les logits de la porte sont
+trop grands. Une régularisation, ou une température sur la sigmoïde, rendrait la pondération plus nuancée.
+
+
+% =====================================================================================  7. SKIPFLOW
+\section{Contribution originale : SkipFlow}
+\subsection{Trois constats sur l'article}
+\begin{enumerate}
+  \item \textbf{$\delta=1$ neutralise la nouveauté.} Le cosinus vérifie $\text{Sim}\le 1$. La première condition de
+        l'Eq.~\eqref{eq:nov}, $\max\text{Sim}<1$, est donc vraie pour toute paire de phrases non identiques, et
+        $\text{SentNov}_i=1$ pour tout $i$. Le terme $\beta\,\text{SentNov}$ devient une constante et la redondance n'est plus
+        pénalisée. Le test \texttt{test\_delta\_one\_makes\_novelty\_constant} le démontre ; \textbf{99,98\,\%} des phrases ont une
+        nouveauté égale à 1 sur le test de la v1, et \textbf{99,5\,\%} sur les 2\,000 articles de test de la v3.
+  \item \textbf{Les décodeurs skip-thought sont jetés.} Pour apprendre les vecteurs, on entraîne deux décodeurs qui modélisent
+        $P(s_{i+1}\mid s_i)$ et $P(s_{i-1}\mid s_i)$, c'est-à-dire l'enchaînement du discours. L'article ne garde que l'encodeur.
+  \item \textbf{La cohésion n'est pas modélisée.} L'article reconnaît (§1) que l'extractif « manque de cohésion »,
+        mais aucun terme du score ne mesure l'enchaînement des phrases choisies.
+\end{enumerate}
+
+\subsection{Les quatre briques de SkipFlow (sans ré-entraînement)}
+\begin{description}
+  \item[A. Seuil auto-calibré.] $\delta^\ast=\mu+\sigma$ des similarités hors diagonale du document
+        (moyenne mesurée : $\delta^\ast=0{,}786$). Seules les phrases nettement plus proches que la moyenne sont jugées redondantes.
+  \item[B. Matrice de transition PMI.] Les décodeurs donnent, pour chaque paire de phrases du document,
+  \[
+  T_{ij}=\tfrac12\big[\log P_{\text{next}}(s_j\mid h_i)+\log P_{\text{prev}}(s_i\mid h_j)\big]-\overline{T_{\cdot j}} .
+  \]
+  Soustraire la moyenne de la colonne retire la « banalité » de $s_j$ : on ne garde que ce que $s_i$ prédit
+  \emph{spécifiquement}, comme une information mutuelle ponctuelle.
+  \item[C. Sélection Flow-MMR.] La sélection est gloutonne :
+  \[
+  c^\ast=\arg\max_{c\notin S}\ (1-\gamma)\big(\alpha\,\text{Rev}_c+\beta\,\text{Nov}^\ast_c\big)+\gamma\max_{s\in S}\tilde T_{\min(s,c),\max(s,c)},\qquad \gamma=0{,}3 .
+  \]
+  La première phrase est choisie selon sa centralité dans $T$. L'ordre du document est respecté dans le flux.
+  \item[D. Traçabilité et fidélité.] Chaque mot généré est relié, par l'attention, à sa phrase source.
+        Un mot de contenu absent de l'article est signalé comme hallucination potentielle. Le score de
+        \emph{fidélité} est la part des mots de contenu générés qui figurent dans la source.
+\end{description}
+Pour évaluer la cohésion indépendamment du modèle, nous mesurons la \textbf{cohésion lexicale} : le Jaccard des mots de
+contenu entre phrases consécutives du résumé.
+
+\subsection{SkipFlow pas à pas sur l'article de démonstration}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/pas_skipflow_T.png}
+\caption{Pas à pas — à gauche, matrice de transition normalisée $\tilde T$ (orange = $s_i$ prédit fortement $s_j$,
+violet = faiblement) ; à droite, centralité narrative de chaque phrase (flux entrant + sortant, normalisé).}\label{fig:T}
+\end{figure}
+\textbf{La matrice $\tilde T$} (figure~\ref{fig:T}) est surtout structurée \emph{par lignes} : certaines phrases
+(10 à 13, 21) prédisent bien presque toutes les autres, et d'autres (15, 16, 23, 25) presque aucune. La soustraction de
+la moyenne de colonne retire bien la « banalité » de la phrase cible $s_j$. En revanche, elle ne corrige pas la
+facilité propre à la phrase source : une phrase longue et générique produit un état $h_i$ qui « prédit » tout.
+Normaliser aussi par ligne, ce qui revient à une PMI symétrique, est une amélioration directe.
+
+\textbf{La centralité} est maximale pour les phrases 16, 17, 23 et 25. La première phrase choisie par SkipFlow est
+celle qui combine le meilleur score de base et la meilleure centralité.
+
+\begin{table}[H]\centering\small
+\caption{Pas à pas — trace de la sélection gloutonne Flow-MMR (5 premiers choix).}\label{tab:trace}
+\begin{tabularx}{\linewidth}{ccccY}\toprule
+Ordre & Phrase & Flux & Score & Texte\\\midrule
+1 & 26 & 0,77 & 0,93 & CNN's Vasco Cotovio, Kareem Khadder and Faith Karimi contributed to this report.\\
+2 & 25 & 0,88 & 0,65 & The International Criminal Court was set up in 2002 to prosecute genocide\dots\\
+3 & 16 & 0,86 & 0,65 & The United States also said it ``strongly'' disagreed with the court's decision.\\
+4 & 22 & 0,84 & 0,67 & Prosecutor Fatou Bensouda said her office would ``conduct its analysis\dots''\\
+5 & 1 & 0,62 & 0,65 & The formal accession was marked with a ceremony at The Hague\dots\\\bottomrule
+\end{tabularx}
+\end{table}
+La trace (tableau~\ref{tab:trace}) éclaire un résultat de la v1. Le premier choix est la phrase de crédits (26), poussée
+par sa pertinence anormalement élevée (biais de récence, figure~\ref{fig:ae}). Ensuite, le terme de flux enchaîne
+logiquement des phrases de contexte : création de la CPI, réaction américaine, position de la procureure. Le flux joue
+donc bien son rôle de cohérence, mais il hérite d'un mauvais point de départ. Retirer les crédits au nettoyage, ou
+choisir la première phrase sur la seule pertinence corrigée, améliorerait directement le résultat.
+
+
+\encadre{warnbg}{\textbf{Position vis-à-vis de l'état de l'art.} À notre connaissance, la réutilisation des décodeurs skip-thought comme
+score de cohérence pour la sélection extractive n'apparaît ni dans STV-BEATS, ni dans SummCoder, ni dans DEATS.
+Une revue de littérature exhaustive reste nécessaire avant de revendiquer une nouveauté absolue.}
+
+% =====================================================================================  8. VERSIONS v2 / v3
+\section{Versions v2 et v3 : corriger, puis passer à l'échelle}\label{sec:v23}
+\subsection{Trois versions successives}
+\begin{table}[H]\centering\small
+\caption{Les trois versions entraînées.}\label{tab:versions}
+\begin{tabularx}{\linewidth}{lYYY}\toprule
+ & v1 & v2 & v3\\\midrule
+Données d'entraînement & 20\,000 premiers articles (\textbf{CNN seul}) & 100\,000 articles tirés au hasard (CNN + Daily Mail) & encodeurs de v2 ; bi-encodeur sur \textbf{249\,337} articles\\
+Test & 300 premiers (CNN) & 2\,000 tirés au hasard & les mêmes 2\,000 que v2\\
+Matériel & Colab, 1 T4 & Kaggle, 2 T4 & Kaggle, 2 T4\\
+Durée & 101 min & 298 min & 229 min\\
+Nouveautés & ré-implémentation + SkipFlow & copie, moyenne des états, nettoyage, réglages, 2 GPU & dropout, coverage, réglage de la longueur\\\bottomrule
+\end{tabularx}
+\end{table}
+La v1 a servi de diagnostic : elle a révélé le biais CNN (§3), le biais de récence de l'autoencodeur, la phrase de crédits
+sélectionnée et les hallucinations du générateur (figures pas à pas). Les v2 et v3 corrigent ces points un par un.
+
+\subsection{Améliorations de la v2}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{8.4cm}Y}\toprule
+Amélioration & Problème corrigé\\\midrule
+Échantillon aléatoire CNN + Daily Mail ; test de 2\,000 articles ; validation doublée & corpus 100\,\% CNN, mesures peu fiables\\
+Mécanisme de copie (\emph{pointer-generator}, vocabulaire étendu par article) & noms propres et mots rares inventés, R-2 très bas\\
+Vocabulaire du bi-encodeur de 50\,000 mots (comme l'article, §5.2) & trop de mots inconnus\\
+Vecteur du document = moyenne des états du LSTM & biais de récence : la fin de l'article dominait\\
+Suppression des phrases éditoriales (« \dots contributed to this report ») & phrases sans information sélectionnées\\
+SkipFlow : bonus de position ; $T$ centrée en ligne et en colonne & pyramide inversée de la presse ; phrases qui « prédisent tout »\\
+$\alpha$, $\gamma$ et bonus réglés sur 400 articles de \textbf{validation} (126 combinaisons) & paramètres fixés à la main\\
+Validation, meilleur modèle conservé, LR $\div 2$ sur plateau, arrêt anticipé & générateur non convergé\\
+ROUGE officiel (\texttt{rouge-score}, Google) en plus du nôtre & comparabilité\\
+2 GPU (uni-skip et bi-skip en parallèle, DataParallel), précision mixte, checkpoints à chaque époque, budget de temps & tenir dans une session Kaggle de 12 h\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Améliorations de la v3}
+\begin{itemize}
+  \item \textbf{249\,337 articles} pour le bi-encodeur, l'échelle de l'article. Skip-thought, CBOW et autoencodeur sont repris de la v2 ;
+        les résumés intermédiaires sont recalculés par blocs de 5\,000 articles pour tenir en mémoire.
+  \item \textbf{Dropout 0,3} : en v2, le générateur sur-apprenait dès l'époque 5.
+  \item \textbf{Coverage} (See et al., 2017) : l'attention reçoit la somme des attentions passées, et une perte pénalise le fait de
+        relire les mêmes mots.
+  \item \textbf{Longueur des résumés réglée sur la validation} : longueur minimale (20, 35, 45 mots) $\times$ pénalité de longueur
+        du beam (0,8 à 1,6). Les résumés v2 faisaient 36 mots, contre 52 pour les références.
+  \item \textbf{Ablation} : SkipFlow est aussi évalué \emph{sans} bonus de position, pour isoler l'apport de la cohérence.
+\end{itemize}
+
+% =====================================================================================  9. PROTOCOLE
+\section{Protocole expérimental}
+\subsection{Configuration finale}
+\begin{table}[H]\centering\small
+\caption{Hyper-paramètres de l'article, de la v1 et de la version finale (v3).}
+\begin{tabularx}{\linewidth}{lYYY}\toprule
+Paramètre & Article & v1 & v3\\\midrule
+Articles d'entraînement & 249\,337 & 20\,000 (CNN) & 100\,000 (encodeurs) / 249\,337 (bi-encodeur)\\
+Dimension skip-thought (uni + bi) & 4\,800 & 1\,024 & 1\,024\\
+Époques skip-thought & — & 2 & 3\\
+Vecteur du document (autoencodeur) & dernier état & dernier état & moyenne des états\\
+Vocabulaire du bi-encodeur & 50\,000 & 20\,000 & 50\,000\\
+Copie / coverage / dropout & non précisé & non / non / 0 & oui / oui ($\lambda=1$) / 0,3\\
+Optimiseur du bi-encodeur & Adagrad, lr 0,1 & Adam, $10^{-3}$ & Adam, $10^{-3}$ (v2) puis $5\cdot10^{-4}$ (v3)\\
+Longueur max. source / cible & 120 / — & 120 / 60 & 160 / 80\\
+Décodage & beam 4 & beam 4, min 12 mots & beam 4, min 45 mots, pénalité 1,6 (réglés)\\
+$\alpha$, $\beta$, $\delta$ (méthode de l'article) & 0,5 / 0,5 / 1 & 0,5 / 0,5 / 1 & 0,5 / 0,5 / 1\\
+SkipFlow & — & $\gamma=0{,}3$ & $\alpha=0{,}3$, $\gamma=0{,}1$, bonus 2,0, $\delta^\ast$ (réglés)\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Matériel et temps de calcul}
+\begin{itemize}
+  \item \textbf{v2} (Kaggle, 2 $\times$ T4, 298 min) : skip-thought uni et bi en parallèle, 3 époques de 30 min ; bi-encodeur sur
+        2 GPU, 20 min par époque, arrêt anticipé après 8 époques (meilleure : la 5\textsuperscript{e}).
+  \item \textbf{v3} (229 min) : résumés intermédiaires de 249\,337 articles en 65 min, puis bi-encodeur à 55 min par époque.
+  \item L'évaluation sur 2\,000 articles prend environ 30 min. L'inférence reste possible sur un ordinateur portable.
+\end{itemize}
+
+\subsection{Métrique et systèmes comparés}
+ROUGE-1, ROUGE-2 et ROUGE-L (F1, en \%) sont calculés par notre implémentation (\texttt{evaluation.py}, stemming de Porter) et par
+l'implémentation de référence de Google (\texttt{rouge-score}), avec ROUGE-Lsum comme dans la littérature CNN/Daily Mail.
+Les deux donnent les mêmes ROUGE-1 et ROUGE-2 (Lead-3 v3 : 40,46 et 40,43). Neuf systèmes sont comparés sur les mêmes 2\,000 articles :
+\begin{itemize}
+  \item deux baselines : \textbf{Lead-3} (les 3 premières phrases) et \textbf{TF-IDF centroïde} (méthode du cours) ;
+  \item STV-BEATS extractif top-3 ($\delta=1$, article), SkipFlow avec et \textbf{sans} bonus de position ;
+  \item le résumé \textbf{intermédiaire} ($\approx$1/3), article et SkipFlow ;
+  \item le résumé \textbf{abstractif}, alimenté par l'intermédiaire de l'article ou par celui de SkipFlow.
+\end{itemize}
+
+% =====================================================================================  10. RÉSULTATS
+\section{Résultats}
+\subsection{Résultats finaux (v3)}
+\begin{table}[H]\centering\small
+\caption{ROUGE F1 (\%, \texttt{rouge-score}) sur 2\,000 articles de test CNN/Daily Mail (v3).}\label{tab:rouge}
+\begin{tabular}{llccc}\toprule
+Type & Système & R-1 & R-2 & R-Lsum\\\midrule
+Baselines & Lead-3 & \textbf{40,43} & \textbf{17,66} & \textbf{36,50}\\
+ & TF-IDF centroïde (cours) & 34,62 & 13,78 & 30,88\\\midrule
+Extractif top-3 & STV-BEATS ($\delta=1$, article) & 36,28 & 14,40 & 32,59\\
+ & STV-BEATS + SkipFlow & 40,26 & 17,48 & 36,35\\
+ & SkipFlow sans bonus de position & 36,00 & 14,24 & 32,36\\\midrule
+Intermédiaire 1/3 & STV-BEATS (article) & 30,22 & 14,71 & 28,22\\
+ & STV-BEATS + SkipFlow & 30,66 & 15,08 & 28,63\\\midrule
+Abstractif & STV-BEATS (article) & 37,19 & 13,13 & 30,53\\
+ & STV-BEATS + SkipFlow & \textbf{37,44} & \textbf{13,44} & \textbf{30,83}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{figures/rouge_v3.png}
+\caption{ROUGE-1, ROUGE-2 et ROUGE-Lsum par système (v3, 2\,000 articles de test).}\label{fig:rouge}
+\end{figure}
+Lead-3 reste le système le plus fort, comme dans toute la littérature CNN/Daily Mail. STV-BEATS extractif dépasse désormais la
+baseline TF-IDF du cours (+1,7 R-1). Le résumé abstractif atteint 37,4 R-1 ; ses phrases recopient fidèlement la source
+(97,5\,\% des mots de contenu générés figurent dans l'article), mais son R-2 (13,4) montre qu'il assemble encore mal les mots en
+expressions exactes.
+
+\subsection{De la v1 à la v3}
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth]{figures/evolution_versions.png}
+\caption{Écart de ROUGE-1 au Lead-3 de chaque jeu de test. Ramené à Lead-3, l'écart est comparable même si les jeux de test
+diffèrent (CNN seul en v1, CNN + Daily Mail ensuite).}\label{fig:evol}
+\end{figure}
+L'écart de l'abstractif au Lead-3 passe de $-19{,}5$ (600 articles) à $-12{,}5$ (v1), $-6{,}2$ (v2) puis $-3{,}0$ (v3)
+(figure~\ref{fig:evol}). L'extractif, qui ne dépend pas du générateur, se stabilise à $-4{,}1$ dès la v2 : ses encodeurs n'ont pas
+été ré-entraînés en v3.
+
+\subsection{Entraînement de la v3 et réglage du décodage}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/entrainement_v3.png}
+\caption{À gauche, perplexité de validation du bi-encodeur (échelle logarithmique). À droite, ROUGE-1 sur la validation selon la
+longueur minimale et la pénalité de longueur du beam.}\label{fig:v3train}
+\end{figure}
+\encadre{warnbg}{\textbf{La v3 a divergé après sa première époque} (perplexité de validation 102, puis 1\,514). L'arrêt anticipé a
+conservé le modèle de l'époque 1, \emph{moins bon en vraisemblance} que le meilleur modèle v2 (87). Le gain de la v3 vient donc
+surtout du \textbf{réglage de la longueur} : sur la validation, le même modèle passe de 35,4 R-1 (réglage v2 : 20 mots minimum,
+pénalité 0,8) à 38,2 (45 mots, pénalité 1,6). Les résumés générés passent de 36 à 56 mots, pour 52 dans les références.
+Cause probable : la perte de coverage activée dès le départ ($\lambda=1$) sur un modèle déjà entraîné. See et al. ne l'ajoutent qu'en fin
+d'entraînement, pour cette raison.}
+
+\subsection{SkipFlow : diagnostics et ablation}\label{sec:ablation}
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{figures/diagnostics_v3.png}
+\caption{Diagnostics moyens sur les 2\,000 articles de test (v3). La cohésion lexicale est multipliée par 10.}\label{fig:diag}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\linewidth]{figures/ablation_skipflow.png}
+\caption{Ablation : ROUGE-1 du top-3 extractif avec et sans bonus de position.}\label{fig:ablation}
+\end{figure}
+\begin{itemize}
+  \item \textbf{Le défaut de l'article est confirmé à grande échelle} : 99,5\,\% des phrases ont une nouveauté constante avec $\delta=1$,
+        contre 61\,\% avec le seuil auto-calibré de SkipFlow.
+  \item \textbf{Le terme de cohérence n'apporte rien en ROUGE} : sans bonus de position, SkipFlow obtient 36,00, contre 36,28 pour la méthode
+        de l'article. Le réglage sur la validation retient d'ailleurs un poids de cohérence faible ($\gamma=0{,}1$).
+  \item \textbf{Tout le gain vient du bonus de position} (36,00 $\to$ 40,26) : SkipFlow choisit alors presque toujours les premières
+        phrases (position moyenne 0,06) et rejoint Lead-3.
+  \item La fidélité du résumé abstractif est de 97,5\,\% pour les deux variantes ; la cohésion lexicale est identique.
+\end{itemize}
+
+\subsection{Exemple qualitatif (modèle v3)}
+\textbf{Référence} : « Theia, a bully breed mix, was apparently hit by a car, whacked with a hammer and buried in a field.
+"She's a true miracle dog and she deserves a good life," says Sara Mellado, who is looking for a home for Theia. »
+\begin{itemize}
+  \item \textbf{STV-BEATS extractif} : « Never mind cats having nine lives. That is according to Washington State University, where the dog
+        -- a friendly white-and-black bully breed mix now named Theia -- has been receiving care at the Veterinary Teaching Hospital.
+        She is also created a Facebook page to keep supporters updated. »
+  \item \textbf{STV-BEATS + SkipFlow} : les trois premières phrases de l'article, dont « A stray pooch in Washington State has used up
+        at least three of her own after being hit by a car, apparently whacked on the head with a hammer \dots{} and then buried in a field. »
+  \item \textbf{Abstractif (v3)} : « the bully managed to stagger to a nearby farm dirt-covered and emaciated where she was found by a
+        worker who took her to a vet for help she was taken to by the lake with a hammer at a veterinary that hospital \dots{} »
+\end{itemize}
+Le début du résumé abstractif est correct, fidèle et grammatical : le mécanisme de copie reprend « bully », « dirt-covered »,
+« emaciated ». La suite se dégrade en assemblant des fragments de la source, ce qui explique un R-2 encore bas.
+
+% =====================================================================================  11. DISCUSSION
+\section{Discussion}
+\subsection{Ce que montrent les résultats}
+\begin{enumerate}
+  \item \textbf{Notre mesure est fiable.} Notre Lead-3 (40,43 / 17,66 / 36,50) est identique à celui de la littérature
+        (40,34 / 17,70 / 36,57), et notre ROUGE donne les mêmes valeurs que l'implémentation de Google.
+        L'écart observé en v1 venait du jeu de test (CNN seul), pas de la mesure.
+  \item \textbf{Le résumé abstractif progresse avec l'échelle et les corrections} : 18,1 R-1 en v1, 34,3 en v2, 37,4 en v3. La copie
+        fait passer la fidélité de 42\,\% à 97,5\,\% : les hallucinations ont presque disparu.
+  \item \textbf{L'extractif de l'article dépasse la baseline du cours} (36,3 contre 34,6), mais reste sous Lead-3.
+  \item \textbf{Le biais de récence a disparu} : la position moyenne des phrases choisies passe de 0,94 (600 articles) à 0,13 (v3),
+        grâce à la moyenne des états du LSTM.
+  \item \textbf{SkipFlow} corrige le défaut de nouveauté et rend la sélection interprétable, mais n'améliore pas le ROUGE par la
+        cohérence seule (§\ref{sec:ablation}).
+\end{enumerate}
+
+\subsection{Comparaison avec l'article}
+\begin{table}[H]\centering\small
+\caption{Notre meilleur système face au Tableau 2 de l'article (ROUGE F1).}\label{tab:cmp}
+\begin{tabular}{lccc}\toprule
+Système & R-1 & R-2 & R-L\\\midrule
+STV-BEATS (publié) & 45,53 & 23,52 & 39,10\\
+HH-ATS & 43,16 & 20,32 & 39,10\\
+Lead-3 (littérature ; identique au nôtre) & 40,34 & 17,70 & 36,57\\
+PGC (pointer-generator) & 39,53 & 17,28 & 36,38\\
+\textbf{STV-BEATS + SkipFlow abstractif (nous, v3)} & \textbf{37,44} & \textbf{13,44} & \textbf{30,83}\\
+ABS & 35,46 & 13,30 & 32,65\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.88\linewidth]{figures/comparaison_article.png}
+\caption{Écart de ROUGE-1 au Lead-3 : systèmes du Tableau 2 de l'article et nos systèmes (v3).}\label{fig:cmp}
+\end{figure}
+Notre Lead-3 étant identique à celui de la littérature, la comparaison est désormais directe. Notre résumé abstractif se place
+\textbf{entre ABS (2015) et PGC (2017)}, ce qui est cohérent pour un générateur GRU avec attention et copie. L'article annonce
+45,53, soit 5,2 points \emph{au-dessus} de Lead-3 ; nous sommes 3,0 points en dessous.
+
+\subsection{Analyse critique du protocole de l'article}
+L'article ne publie pas son code. La lecture de sa section 5 révèle plusieurs points qui empêchent de reproduire ses chiffres :
+\begin{itemize}
+  \item \textbf{Découpage des données} : « for training 249,337 articles were used, for testing as well as validation 311,672
+        articles were used ». CNN/Daily Mail compte environ 312\,000 articles au total : le jeu de test semble donc contenir les
+        articles d'entraînement. Le découpage standard est 287\,113 / 13\,368 / 11\,490.
+  \item \textbf{Rappel ou F1} : l'article ne le précise pas. Un ROUGE en rappel, plus élevé pour des résumés longs, comparé aux
+        F1 des autres systèmes avantagerait STV-BEATS.
+  \item \textbf{Contradiction} : la §5.2 indique que « the evaluation and testing are carried on the DUC datasets », alors que le
+        Tableau 2 porte sur CNN/Daily Mail.
+  \item \textbf{Chiffres surprenants} : 45,53 dépasse des modèles bien plus puissants de la même époque (transformers comme BART,
+        $\approx$44), et le ROUGE-L de STV-BEATS (39,10) est identique à celui de HH-ATS.
+\end{itemize}
+Nous ne pouvons pas prouver que ce score est erroné, mais ces éléments expliquent qu'une ré-implémentation fidèle ne le retrouve pas.
+
+\subsection{Écarts assumés par rapport à l'article}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Point & Article & Ce projet (raison)\\\midrule
+Encodeur secondaire & récurrence séquentielle & forme parallèle exacte (même résultat, $\times$30 plus rapide)\\
+Optimiseur abstractif & Adagrad 0,1 & Adam, plus stable (Adagrad disponible en option)\\
+SentRev & « dans $[0,1]$ » & $1-\cos$ normalisé min-max (la valeur brute est dans $[0,2]$)\\
+Vecteur du document & dernier état du LSTM & moyenne des états (v2), contre le biais de récence\\
+Mots hors vocabulaire & « gérés par le modèle » & mécanisme de copie explicite (v2)\\
+Coverage, dropout & non mentionnés & ajoutés en v3\\
+Dimensions skip-thought & 4\,800 & 1\,024 (calcul limité)\\
+Tokens & une seule vue & deux vues : article (BoW/TF-IDF) et réseau (stopwords gardés)\\
+DUC 2002/2004 & évalués & non inclus (licence NIST), chargeur fourni\\\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================================  12. LIMITES
+\section{Limites et perspectives}\label{sec:limits}
+\begin{itemize}
+  \item \textbf{Stabiliser l'entraînement à 249\,337 articles} : coverage seulement en fin d'entraînement ($\lambda\approx0{,}3$),
+        learning rate plus bas ($10^{-4}$). Gain attendu : +1 à +2 R-1, vers le niveau de PGC.
+  \item \textbf{Ré-entraîner les encodeurs} (skip-thought, autoencodeur) sur 249\,337 articles, et à 4\,800 dimensions avec un GPU dédié.
+  \item \textbf{SkipFlow} : utiliser la cohérence pour \emph{réordonner} les phrases choisies plutôt que pour les sélectionner, et
+        l'évaluer avec une mesure de cohérence ou des lecteurs humains, que ROUGE ne capte pas.
+  \item \textbf{Évaluation} : BERTScore (similarité de sens), intervalles de confiance par \emph{bootstrap}, test sur DUC.
+\end{itemize}
+
+% =====================================================================================  12. LOGICIEL
+\section{Réalisation logicielle}
+\subsection{Organisation du code}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lY}\toprule
+Fichier & Rôle\\\midrule
+\texttt{run\_pipeline.py} & ligne de commande : \texttt{train | evaluate | report | all}\\
+\texttt{app.py} & interface Streamlit : choisir ou coller un article, régler $\alpha$, $\gamma$, beam\\
+\texttt{stvbeats/config.py} & hyper-paramètres (profils par défaut, \emph{quick}, \emph{paper})\\
+\texttt{stvbeats/data.py} & étape 0 : chargement, cache, EDA\\
+\texttt{stvbeats/preprocessing.py} & étapes 1–3 : nettoyage, tokenisation, normalisation\\
+\texttt{stvbeats/representations.py} & étape 4 : One-hot, BoW, TF-IDF, Word2Vec, vocabulaire\\
+\texttt{stvbeats/skip\_thought.py} & skip-thought uni/bi/combine, expansion CBOW\\
+\texttt{stvbeats/autoencoder.py} & autoencodeur LSTM\\
+\texttt{stvbeats/extractive.py} & SentRev, SentNov, FinalScore\\
+\texttt{stvbeats/skipflow.py} & contribution SkipFlow\\
+\texttt{stvbeats/abstractive.py} & bi-encodeur, beam search, provenance\\
+\texttt{stvbeats/evaluation.py} & ROUGE\\
+\texttt{stvbeats/pipeline.py} & orchestration, prolongement v3, réglages, points de reprise, sauvegarde\\
+\texttt{stvbeats/budget.py} & budget de temps : arrêt propre avant la coupure Kaggle, puis reprise\\
+\texttt{stvbeats/report.py} & rapport HTML pas à pas\\
+\texttt{tests/} & 11 tests reproduisant les exemples chiffrés du cours\\
+\texttt{STV\_BEATS\_colab.ipynb} & notebook d'entraînement de la v1 (Google Colab)\\
+\texttt{kaggle/} & notebooks v2 et v3 (2 $\times$ T4), zip du code, guide d'utilisation\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Qualité et reproductibilité}
+\begin{itemize}
+  \item \textbf{11 tests unitaires}, tous réussis : formules TF-IDF du cours, équivalence avec scikit-learn, fenêtre de contexte,
+        apprentissage Word2Vec, chaîne de pré-traitement, filtre des 5 mots, défaut $\delta=1$, ROUGE.
+  \item Graine fixe (42), configuration enregistrée avec le modèle, journaux d'entraînement et d'évaluation fournis
+        (\texttt{outputs/logs/}).
+  \item Points de reprise à chaque époque (skip-thought, bi-encodeur) et budget de temps : une session Kaggle coupée reprend là où elle
+        s'est arrêtée.
+  \item Compatibilité ascendante : les modèles v1 et v2 se rechargent tels qu'ils ont été entraînés (options v2/v3 désactivées).
+\end{itemize}
+
+\subsection{Portabilité macOS / Windows}
+\begin{itemize}
+  \item Toutes les lectures et écritures de fichiers déclarent \texttt{encoding="utf-8"}. Sans cela, Windows (cp1252) ne sait pas
+        écrire « $\to$ », « $\delta$ » ou « $\star$ » dans le rapport HTML.
+  \item Les vecteurs CBOW sont enregistrés au format binaire word2vec standard (\texttt{cbow\_vectors.bin}), lisible quelle que soit
+        la version de NumPy. Le format pickle de gensim produit sous Colab (NumPy 2) ne se relisait pas avec NumPy 1.x.
+  \item Choix automatique du matériel : CUDA (NVIDIA), MPS (Apple Silicon) ou CPU. Le beam search tourne sur CPU sous MPS,
+        car c'est plus rapide pour de petits pas séquentiels.
+  \item Les ressources NLTK et le modèle spaCy sont téléchargés automatiquement s'ils manquent.
+  \item Lanceurs fournis : \texttt{lancer\_windows.bat} et \texttt{lancer\_mac.command}. Ils créent un environnement virtuel,
+        installent les dépendances au premier lancement, puis ouvrent l'application.
+\end{itemize}
+
+\subsection{Guide d'utilisation}
+\begin{lstlisting}
+# Installation (une fois) - ou double-clic sur lancer_windows.bat / lancer_mac.command
+pip install -r requirements.txt
+# Interface interactive (utilise le modele deja entraine, aucun calcul lourd)
+streamlit run app.py            # puis ouvrir http://localhost:8501
+# Tests du cours
+python -m pytest tests
+# Re-evaluer / regenerer le rapport HTML avec le modele fourni
+python run_pipeline.py evaluate
+python run_pipeline.py report --demo 5
+# Re-entrainer sur Kaggle (2 x T4) : voir kaggle/GUIDE_KAGGLE.md
+python run_pipeline.py train --kaggle --workdir run              # v2 : 100 000 articles
+python run_pipeline.py train --v3 --init-from run/models --workdir run3   # v3 : 249 337
+python run_pipeline.py all --quick --workdir demo_quick          # demo locale, 600 articles
+\end{lstlisting}
+
+% =====================================================================================  13. CONCLUSION
+\section{Conclusion}
+Ce projet couvre l'ensemble du processus NLP vu en cours, de la sélection d'un corpus jusqu'à l'évaluation, sur un
+système de résumé hybride récent. Chaque étape est implémentée, testée et rendue visible dans le rapport interactif.
+
+La démarche a été itérative. La v1 a servi de diagnostic et a révélé un biais de données (corpus 100\,\% CNN), un biais de
+récence et des hallucinations. La v2 les corrige ; notre Lead-3 retrouve alors exactement la valeur de la littérature, ce qui valide
+notre mesure. La v3 passe à l'échelle de l'article (249\,337 articles). Le résumé abstractif final atteint 37,4 / 13,4 / 30,8
+(ROUGE-1 / 2 / Lsum) avec 97,5\,\% de mots fidèles à la source : entre ABS et PGC, sous Lead-3 et loin des 45,5 publiés, dont le
+protocole d'évaluation présente des zones d'ombre.
+
+Notre contribution SkipFlow met en évidence et corrige un défaut de l'article : avec $\delta=1$, la nouveauté est constante pour
+99,5\,\% des phrases. Elle montre aussi que les décodeurs skip-thought, habituellement jetés, fournissent un modèle de
+l'enchaînement du discours. L'ablation montre honnêtement que ce terme de cohérence n'améliore pas ROUGE : le gain extractif
+vient du bonus de position. Nous présentons ces résultats tels quels, avec leurs causes et des pistes concrètes pour aller plus loin.
+
+% =====================================================================================  RÉFÉRENCES
+\renewcommand{\refname}{Références}
+\begin{thebibliography}{9}\small
+\bibitem{r1} M. Tomer, M. Kumar. STV-BEATS: Skip Thought Vector and Bi-Encoder based Automatic Text Summarizer.
+        \emph{Knowledge-Based Systems}, 240:108108, 2022.
+\bibitem{r2} R. Kiros, Y. Zhu, R. Salakhutdinov, R. Zemel, A. Torralba, R. Urtasun, S. Fidler. Skip-Thought Vectors. \emph{NeurIPS}, 2015.
+\bibitem{r3} K. M. Hermann et al. Teaching Machines to Read and Comprehend. \emph{NeurIPS}, 2015 (corpus CNN/Daily Mail).
+\bibitem{r4} A. See, P. J. Liu, C. D. Manning. Get To The Point: Summarization with Pointer-Generator Networks. \emph{ACL}, 2017.
+\bibitem{r5} D. Bahdanau, K. Cho, Y. Bengio. Neural Machine Translation by Jointly Learning to Align and Translate. \emph{ICLR}, 2015.
+\bibitem{r6} T. Mikolov, K. Chen, G. Corrado, J. Dean. Efficient Estimation of Word Representations in Vector Space. 2013.
+\bibitem{r7} C.-Y. Lin. ROUGE: A Package for Automatic Evaluation of Summaries. \emph{ACL Workshop}, 2004.
+\bibitem{r8} J. Carbonell, J. Goldstein. The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries. \emph{SIGIR}, 1998.
+\bibitem{r9} Cours Master SDIA — NLP : Chap.~1 Introduction, Chap.~2 Pré-traitement, Chap.~3 Représentations vectorielles.
+\end{thebibliography}
+
+% =====================================================================================  ANNEXE
+\appendix
+\section{Correspondance cours $\to$ code}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lYl}\toprule
+Notion du cours & Mise en œuvre & Fichier\\\midrule
+Chap.~1 : tâche, données, EDA & choix CNN/DM, statistiques, nuage de mots & \texttt{data.py}, \texttt{report.py}\\
+Chap.~2 : nettoyage & HTML, URL, emojis, contractions & \texttt{preprocessing.py}\\
+Chap.~2 : tokenisation & 6 tokeniseurs comparés, Punkt & \texttt{preprocessing.py}\\
+Chap.~2 : stopwords, stemming, lemmatisation & NLTK, Porter, spaCy & \texttt{preprocessing.py}\\
+Chap.~2 : POS, dépendances, NER & spaCy, displacy & \texttt{preprocessing.py}\\
+Chap.~3 : One-hot, BoW, TF-IDF & implémentation manuelle + vérification & \texttt{representations.py}\\
+Chap.~3 : Word2Vec CBOW / Skip-gram & NumPy from scratch + gensim & \texttt{representations.py}\\
+Chap.~3 : similarité cosinus & redondance, pertinence, voisins & partout\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contenu du livrable}
+\begin{lstlisting}
+STV-BEATS/
+  README.md                 presentation et demarrage rapide
+  docs/Rapport_STV-BEATS.pdf  ce rapport
+  docs/rapport/             sources LaTeX et figures du rapport
+  docs/Tomer_Kumar_2022_STV-BEATS.pdf   article de reference
+  lancer_windows.bat / lancer_mac.command   installation + lancement
+  app.py  run_pipeline.py  requirements.txt  STV_BEATS_colab.ipynb
+  stvbeats/                 code source (12 modules)
+  tests/                    11 tests unitaires
+  models/                   modele v1 (20 000 articles), utilise par l'application
+  stv_beats_v2_resultats/   modele + resultats v2 (100 000 articles)
+  stv_beats_v3_resultats/   modele + resultats v3 (249 337 articles)
+  kaggle/                   notebooks v2 / v3, zip du code, guide
+  data/                     articles CNN/DM en cache + 5 exemples hors-ligne
+  outputs/report.html       rapport visuel pas a pas
+  outputs/metrics.json      scores ROUGE + diagnostics
+  outputs/logs/             journaux d'entrainement et d'evaluation
+\end{lstlisting}
+
+\end{document}

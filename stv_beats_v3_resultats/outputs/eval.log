@@ -1,0 +1,135 @@
+device=cuda  n_train=249337  n_test=2000
+[0] données : 249337 train / 400 validation / 2000 test
+    évalué 20/2000
+    évalué 40/2000
+    évalué 60/2000
+    évalué 80/2000
+    évalué 100/2000
+    évalué 120/2000
+    évalué 140/2000
+    évalué 160/2000
+    évalué 180/2000
+    évalué 200/2000
+    évalué 220/2000
+    évalué 240/2000
+    évalué 260/2000
+    évalué 280/2000
+    évalué 300/2000
+    évalué 320/2000
+    évalué 340/2000
+    évalué 360/2000
+    évalué 380/2000
+    évalué 400/2000
+    évalué 420/2000
+    évalué 440/2000
+    évalué 460/2000
+    évalué 480/2000
+    évalué 500/2000
+    évalué 520/2000
+    évalué 540/2000
+    évalué 560/2000
+    évalué 580/2000
+    évalué 600/2000
+    évalué 620/2000
+    évalué 640/2000
+    évalué 660/2000
+    évalué 680/2000
+    évalué 700/2000
+    évalué 720/2000
+    évalué 740/2000
+    évalué 760/2000
+    évalué 780/2000
+    évalué 800/2000
+    évalué 820/2000
+    évalué 840/2000
+    évalué 860/2000
+    évalué 880/2000
+    évalué 900/2000
+    évalué 920/2000
+    évalué 940/2000
+    évalué 960/2000
+    évalué 980/2000
+    évalué 1000/2000
+    évalué 1020/2000
+    évalué 1040/2000
+    évalué 1060/2000
+    évalué 1080/2000
+    évalué 1100/2000
+    évalué 1120/2000
+    évalué 1140/2000
+    évalué 1160/2000
+    évalué 1180/2000
+    évalué 1200/2000
+    évalué 1220/2000
+    évalué 1240/2000
+    évalué 1260/2000
+    évalué 1280/2000
+    évalué 1300/2000
+    évalué 1320/2000
+    évalué 1340/2000
+    évalué 1360/2000
+    évalué 1380/2000
+    évalué 1400/2000
+    évalué 1420/2000
+    évalué 1440/2000
+    évalué 1460/2000
+    évalué 1480/2000
+    évalué 1500/2000
+    évalué 1520/2000
+    évalué 1540/2000
+    évalué 1560/2000
+    évalué 1580/2000
+    évalué 1600/2000
+    évalué 1620/2000
+    évalué 1640/2000
+    évalué 1660/2000
+    évalué 1680/2000
+    évalué 1700/2000
+    évalué 1720/2000
+    évalué 1740/2000
+    évalué 1760/2000
+    évalué 1780/2000
+    évalué 1800/2000
+    évalué 1820/2000
+    évalué 1840/2000
+    évalué 1860/2000
+    évalué 1880/2000
+    évalué 1900/2000
+    évalué 1920/2000
+    évalué 1940/2000
+    évalué 1960/2000
+    évalué 1980/2000
+    évalué 2000/2000
+  Lead-3                                        R1=40.46 R2=17.67 RL=25.05
+  TF-IDF centroïde (cours)                      R1=34.64 R2=13.79 RL=22.23
+  STV-BEATS extractif top-3 (δ=1, article)      R1=36.31 R2=14.41 RL=22.65
+  STV-BEATS + SkipFlow extractif top-3          R1=40.29 R2=17.48 RL=25.05
+  STV-BEATS + SkipFlow sans bonus de position top-3 R1=36.04 R2=14.24 RL=22.58
+  STV-BEATS intermédiaire 1/3 (article)         R1=30.24 R2=14.71 RL=19.84
+  STV-BEATS + SkipFlow intermédiaire 1/3        R1=30.68 R2=15.08 RL=20.14
+  STV-BEATS abstractif (article)                R1=37.22 R2=13.14 RL=23.74
+  STV-BEATS + SkipFlow abstractif               R1=37.47 R2=13.45 RL=23.97
+  [officiel] Lead-3                             R1=40.43 R2=17.66 RLsum=36.50
+  [officiel] TF-IDF centroïde (cours)           R1=34.62 R2=13.78 RLsum=30.88
+  [officiel] STV-BEATS extractif top-3 (δ=1, article) R1=36.28 R2=14.40 RLsum=32.59
+  [officiel] STV-BEATS + SkipFlow extractif top-3 R1=40.26 R2=17.48 RLsum=36.35
+  [officiel] STV-BEATS + SkipFlow sans bonus de position top-3 R1=36.00 R2=14.24 RLsum=32.36
+  [officiel] STV-BEATS intermédiaire 1/3 (article) R1=30.22 R2=14.71 RLsum=28.22
+  [officiel] STV-BEATS + SkipFlow intermédiaire 1/3 R1=30.66 R2=15.08 RLsum=28.63
+  [officiel] STV-BEATS abstractif (article)     R1=37.19 R2=13.13 RLsum=30.53
+  [officiel] STV-BEATS + SkipFlow abstractif    R1=37.44 R2=13.44 RLsum=30.83
+{
+ "nov_const_paper": 0.994811862069149,
+ "nov_const_flow": 0.6142526150598485,
+ "delta_star": 0.7904586879909039,
+ "cohesion_paper": 0.04317833255875446,
+ "cohesion_flow": 0.04319574596986032,
+ "faith_paper": 0.9757141078145949,
+ "faith_flow": 0.9754675264800986,
+ "len_abs": 55.9395,
+ "len_ref": 52.477,
+ "len_inter": 209.437,
+ "len_doc": 592.901,
+ "relpos_paper": 0.13087706949425432,
+ "relpos_flow": 0.05762588283242665
+}

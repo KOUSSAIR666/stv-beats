@@ -1,0 +1,61 @@
+{
+  "rouge": {
+    "Lead-3": {
+      "rouge-1": 30.618470378121614,
+      "rouge-2": 11.890192629177609,
+      "rouge-l": 21.019862787201944
+    },
+    "TF-IDF centroïde (cours)": {
+      "rouge-1": 25.814545054256772,
+      "rouge-2": 8.36576965927808,
+      "rouge-l": 17.313742822481608
+    },
+    "STV-BEATS extractif top-3 (δ=1, article)": {
+      "rouge-1": 25.18590837439274,
+      "rouge-2": 7.165506313985021,
+      "rouge-l": 17.114585182373474
+    },
+    "STV-BEATS + SkipFlow extractif top-3": {
+      "rouge-1": 23.35134260315524,
+      "rouge-2": 6.1016883772723665,
+      "rouge-l": 15.84267251331297
+    },
+    "STV-BEATS intermédiaire 1/3 (article)": {
+      "rouge-1": 21.28230185964342,
+      "rouge-2": 7.9370852352140195,
+      "rouge-l": 14.525448419772683
+    },
+    "STV-BEATS + SkipFlow intermédiaire 1/3": {
+      "rouge-1": 20.3047724900647,
+      "rouge-2": 6.74598042933328,
+      "rouge-l": 13.699679242215934
+    },
+    "STV-BEATS abstractif (article)": {
+      "rouge-1": 17.875163159900683,
+      "rouge-2": 2.3817736198709927,
+      "rouge-l": 13.079259063984317
+    },
+    "STV-BEATS + SkipFlow abstractif": {
+      "rouge-1": 18.082301515231173,
+      "rouge-2": 2.2942447563580415,
+      "rouge-l": 13.24527921177754
+    }
+  },
+  "diagnostics": {
+    "nov_const_paper": 0.9998333333333332,
+    "nov_const_flow": 0.6064289991172863,
+    "delta_star": 0.7857096306482951,
+    "cohesion_paper": 0.02483796681308131,
+    "cohesion_flow": 0.021119402127158106,
+    "faith_paper": 0.4244959853327487,
+    "faith_flow": 0.425765355456078,
+    "len_abs": 34.486666666666665,
+    "len_ref": 32.79,
+    "len_inter": 173.69333333333333,
+    "len_doc": 487.7866666666667,
+    "relpos_paper": 0.34792484828446674,
+    "relpos_flow": 0.3972684700890118
+  },
+  "n": 300,
+  "seconds": 200.02931809425354
+}

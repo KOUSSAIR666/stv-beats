@@ -1,0 +1,69 @@
+device=cuda  n_train=249337  n_test=2000
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/287113 [00:00<?, ? examples/s]Generating train split:   0%|          | 1000/287113 [00:00<00:38, 7369.81 examples/s]Generating train split:   3%|▎         | 9000/287113 [00:00<00:06, 43840.05 examples/s]Generating train split:   6%|▋         | 18000/287113 [00:00<00:04, 58133.84 examples/s]Generating train split:   9%|▉         | 26000/287113 [00:00<00:04, 63197.55 examples/s]Generating train split:  13%|█▎        | 36000/287113 [00:00<00:03, 69927.56 examples/s]Generating train split:  16%|█▋        | 47000/287113 [00:00<00:03, 68697.30 examples/s]Generating train split:  20%|█▉        | 56000/287113 [00:00<00:03, 68117.53 examples/s]Generating train split:  22%|██▏       | 63000/287113 [00:01<00:03, 67256.05 examples/s]Generating train split:  24%|██▍       | 70000/287113 [00:01<00:03, 63292.94 examples/s]Generating train split:  27%|██▋       | 78000/287113 [00:01<00:03, 61549.80 examples/s]Generating train split:  30%|██▉       | 85000/287113 [00:01<00:03, 60746.50 examples/s]Generating train split:  32%|███▏      | 93000/287113 [00:01<00:03, 62602.60 examples/s]Generating train split:  35%|███▌      | 100705/287113 [00:01<00:03, 58505.91 examples/s]Generating train split:  38%|███▊      | 107705/287113 [00:01<00:03, 59416.91 examples/s]Generating train split:  40%|████      | 115705/287113 [00:01<00:02, 63751.60 examples/s]Generating train split:  43%|████▎     | 124705/287113 [00:02<00:02, 64734.48 examples/s]Generating train split:  46%|████▌     | 131705/287113 [00:02<00:02, 63425.64 examples/s]Generating train split:  49%|████▊     | 139705/287113 [00:02<00:02, 66064.00 examples/s]Generating train split:  52%|█████▏    | 148705/287113 [00:02<00:02, 67421.78 examples/s]Generating train split:  55%|█████▍    | 156705/287113 [00:02<00:01, 67567.94 examples/s]Generating train split:  58%|█████▊    | 166705/287113 [00:02<00:01, 72583.12 examples/s]Generating train split:  61%|██████    | 174705/287113 [00:02<00:01, 72640.49 examples/s]Generating train split:  64%|██████▎   | 182705/287113 [00:02<00:01, 72433.94 examples/s]Generating train split:  67%|██████▋   | 192409/287113 [00:02<00:01, 72620.15 examples/s]Generating train split:  70%|███████   | 202409/287113 [00:03<00:01, 76934.09 examples/s]Generating train split:  74%|███████▎  | 211409/287113 [00:03<00:00, 76192.68 examples/s]Generating train split:  77%|███████▋  | 220409/287113 [00:03<00:00, 75929.04 examples/s]Generating train split:  80%|███████▉  | 229409/287113 [00:03<00:00, 73090.94 examples/s]Generating train split:  83%|████████▎ | 237409/287113 [00:03<00:00, 72817.50 examples/s]Generating train split:  85%|████████▌ | 245409/287113 [00:03<00:00, 70743.02 examples/s]Generating train split:  89%|████████▉ | 256409/287113 [00:03<00:00, 69857.18 examples/s]Generating train split:  93%|█████████▎| 268409/287113 [00:04<00:00, 70085.97 examples/s]Generating train split:  96%|█████████▋| 276409/287113 [00:04<00:00, 69204.77 examples/s]Generating train split:  99%|█████████▉| 284409/287113 [00:04<00:00, 70654.87 examples/s]Generating train split: 100%|██████████| 287113/287113 [00:04<00:00, 67278.23 examples/s]
+Generating validation split:   0%|          | 0/13368 [00:00<?, ? examples/s]Generating validation split:  60%|█████▉    | 8000/13368 [00:00<00:00, 68788.97 examples/s]Generating validation split: 100%|██████████| 13368/13368 [00:00<00:00, 75839.02 examples/s]
+Generating test split:   0%|          | 0/11490 [00:00<?, ? examples/s]Generating test split:  70%|██████▉   | 8000/11490 [00:00<00:00, 69049.43 examples/s]Generating test split: 100%|██████████| 11490/11490 [00:00<00:00, 76797.33 examples/s]
+[0] données : 249337 train / 400 validation / 2000 test
+[v3] modèle repris de /kaggle/working/v2/models : skip-thought + autoencodeur conservés
+    5000/249337 articles → 4998 paires (1 min)
+    10000/249337 articles → 9998 paires (3 min)
+    15000/249337 articles → 14998 paires (4 min)
+    20000/249337 articles → 19997 paires (5 min)
+    25000/249337 articles → 24997 paires (7 min)
+    30000/249337 articles → 29997 paires (8 min)
+    35000/249337 articles → 34996 paires (9 min)
+    40000/249337 articles → 39996 paires (11 min)
+    45000/249337 articles → 44996 paires (12 min)
+    50000/249337 articles → 49996 paires (13 min)
+    55000/249337 articles → 54995 paires (14 min)
+    60000/249337 articles → 59994 paires (16 min)
+    65000/249337 articles → 64993 paires (17 min)
+    70000/249337 articles → 69992 paires (18 min)
+    75000/249337 articles → 74992 paires (20 min)
+    80000/249337 articles → 79991 paires (21 min)
+    85000/249337 articles → 84991 paires (22 min)
+    90000/249337 articles → 89991 paires (24 min)
+    95000/249337 articles → 94990 paires (25 min)
+    100000/249337 articles → 99990 paires (26 min)
+    105000/249337 articles → 104990 paires (27 min)
+    110000/249337 articles → 109990 paires (29 min)
+    115000/249337 articles → 114989 paires (30 min)
+    120000/249337 articles → 119989 paires (31 min)
+    125000/249337 articles → 124988 paires (33 min)
+    130000/249337 articles → 129987 paires (34 min)
+    135000/249337 articles → 134987 paires (35 min)
+    140000/249337 articles → 139987 paires (37 min)
+    145000/249337 articles → 144987 paires (38 min)
+    150000/249337 articles → 149986 paires (39 min)
+    155000/249337 articles → 154985 paires (40 min)
+    160000/249337 articles → 159983 paires (42 min)
+    165000/249337 articles → 164983 paires (43 min)
+    170000/249337 articles → 169983 paires (44 min)
+    175000/249337 articles → 174983 paires (46 min)
+    180000/249337 articles → 179981 paires (47 min)
+    185000/249337 articles → 184981 paires (48 min)
+    190000/249337 articles → 189981 paires (50 min)
+    195000/249337 articles → 194979 paires (51 min)
+    200000/249337 articles → 199978 paires (52 min)
+    205000/249337 articles → 204977 paires (53 min)
+    210000/249337 articles → 209976 paires (55 min)
+    215000/249337 articles → 214975 paires (56 min)
+    220000/249337 articles → 219974 paires (57 min)
+    225000/249337 articles → 224972 paires (59 min)
+    230000/249337 articles → 229972 paires (60 min)
+    235000/249337 articles → 234971 paires (61 min)
+    240000/249337 articles → 239970 paires (63 min)
+    245000/249337 articles → 244970 paires (64 min)
+    249337/249337 articles → 249307 paires (65 min)
+[v3] bi-encodeur sur 249307 paires (départ : poids v2) …
+[bi-encodeur] départ depuis le modèle précédent (nouveaux paramètres : ['w_c.weight'])
+[bi-encodeur] DataParallel sur 2 GPU
+[bi-encodeur] 245307 paires d'entraînement, 4000 de validation, copie=oui, coverage=oui, dropout=0.3, précision mixte=oui
+[bi-encodeur] époque 1/6 CE=5.185 ppl=178.5 | val CE=4.629 ppl=102.4 lr=5.0e-04 (3274s)
+[bi-encodeur] époque 2/6 CE=7.180 ppl=1312.4 | val CE=7.323 ppl=1514.2 lr=5.0e-04 (3267s)
+[bi-encodeur] époque 3/6 CE=8.558 ppl=5210.3 | val CE=7.172 ppl=1303.1 lr=2.5e-04 (3264s)
+[bi-encodeur] arrêt anticipé : pas d'amélioration depuis 2 époques
+[bi-encodeur] meilleur modèle conservé (val CE=4.629)
+[ok] prolongement terminé en 228.5 min
+[réglage] 400 articles de validation → α=0.3, γ=0.1, bonus position=2.0 (ROUGE-1 top-3 = 42.21)
+[réglage décodage] 150 articles de validation → longueur min=45, pénalité=1.6 (ROUGE-1 = 38.24 ; avant 37.47)

@@ -1,0 +1,48 @@
+device=cuda  n_train=100000  n_test=2000
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/287113 [00:00<?, ? examples/s]Generating train split:   0%|          | 1000/287113 [00:00<00:36, 7761.60 examples/s]Generating train split:   3%|▎         | 10000/287113 [00:00<00:05, 46934.53 examples/s]Generating train split:   6%|▋         | 18000/287113 [00:00<00:04, 58491.44 examples/s]Generating train split:   9%|▉         | 26000/287113 [00:00<00:04, 64157.32 examples/s]Generating train split:  12%|█▏        | 35000/287113 [00:00<00:03, 69784.86 examples/s]Generating train split:  15%|█▍        | 43000/287113 [00:00<00:03, 65551.14 examples/s]Generating train split:  18%|█▊        | 51000/287113 [00:00<00:03, 65202.72 examples/s]Generating train split:  21%|██        | 59000/287113 [00:00<00:03, 67971.47 examples/s]Generating train split:  23%|██▎       | 67000/287113 [00:01<00:03, 66420.64 examples/s]Generating train split:  26%|██▋       | 76000/287113 [00:01<00:03, 59538.46 examples/s]Generating train split:  29%|██▉       | 84000/287113 [00:01<00:03, 61458.39 examples/s]Generating train split:  33%|███▎      | 94000/287113 [00:01<00:03, 58665.47 examples/s]Generating train split:  35%|███▌      | 100705/287113 [00:01<00:03, 56745.23 examples/s]Generating train split:  38%|███▊      | 107705/287113 [00:01<00:03, 57408.20 examples/s]Generating train split:  40%|████      | 115705/287113 [00:01<00:02, 61930.38 examples/s]Generating train split:  43%|████▎     | 124705/287113 [00:02<00:02, 63753.51 examples/s]Generating train split:  46%|████▌     | 131705/287113 [00:02<00:02, 62382.43 examples/s]Generating train split:  49%|████▉     | 140705/287113 [00:02<00:02, 66816.49 examples/s]Generating train split:  51%|█████▏    | 147705/287113 [00:02<00:02, 66126.64 examples/s]Generating train split:  54%|█████▍    | 155705/287113 [00:02<00:01, 66542.23 examples/s]Generating train split:  57%|█████▋    | 164705/287113 [00:02<00:01, 71531.13 examples/s]Generating train split:  60%|██████    | 172705/287113 [00:02<00:01, 71438.66 examples/s]Generating train split:  63%|██████▎   | 180705/287113 [00:02<00:01, 72275.45 examples/s]Generating train split:  66%|██████▋   | 190705/287113 [00:02<00:01, 76783.25 examples/s]Generating train split:  69%|██████▉   | 198409/287113 [00:03<00:01, 73963.02 examples/s]Generating train split:  72%|███████▏  | 207409/287113 [00:03<00:01, 74989.26 examples/s]Generating train split:  76%|███████▌  | 217409/287113 [00:03<00:00, 74255.13 examples/s]Generating train split:  79%|███████▉  | 226409/287113 [00:03<00:00, 75920.09 examples/s]Generating train split:  83%|████████▎ | 237409/287113 [00:03<00:00, 71804.35 examples/s]Generating train split:  85%|████████▌ | 245409/287113 [00:03<00:00, 69383.69 examples/s]Generating train split:  88%|████████▊ | 252409/287113 [00:03<00:00, 66943.12 examples/s]Generating train split:  91%|█████████ | 260409/287113 [00:03<00:00, 67742.00 examples/s]Generating train split:  93%|█████████▎| 268409/287113 [00:04<00:00, 67561.84 examples/s]Generating train split:  96%|█████████▌| 275409/287113 [00:04<00:00, 66648.45 examples/s]Generating train split:  99%|█████████▊| 283409/287113 [00:04<00:00, 69348.33 examples/s]Generating train split: 100%|██████████| 287113/287113 [00:04<00:00, 66201.46 examples/s]
+Generating validation split:   0%|          | 0/13368 [00:00<?, ? examples/s]Generating validation split:  52%|█████▏    | 7000/13368 [00:00<00:00, 67706.23 examples/s]Generating validation split: 100%|██████████| 13368/13368 [00:00<00:00, 76439.93 examples/s]
+Generating test split:   0%|          | 0/11490 [00:00<?, ? examples/s]Generating test split:  70%|██████▉   | 8000/11490 [00:00<00:00, 69199.23 examples/s]Generating test split: 100%|██████████| 11490/11490 [00:00<00:00, 75811.17 examples/s]
+[0] données : 100000 train / 400 validation / 2000 test
+[1] pré-traitement de 100000 articles …
+    pré-traitement parallèle sur 4 cœurs …
+    99990 documents, vocabulaire = 20000 mots
+    vocabulaire du bi-encodeur = 50000 mots
+[2] Word2Vec CBOW (expansion de vocabulaire) …
+    CBOW : 211993 mots × 100 dims
+[3] Skip-thought vectors …
+    2 GPU : uni-skip sur cuda:0 et bi-skip sur cuda:1 en parallèle
+[skip-thought:uni-skip] 2696804 triplets (s_i-1, s_i, s_i+1), dim=512, device=cuda:0
+[skip-thought:bi-skip] 2696804 triplets (s_i-1, s_i, s_i+1), dim=512, device=cuda:1
+[skip-thought:uni-skip] époque 1/3 perte=8.942 (1791s, 21069 batches)
+[skip-thought:bi-skip] époque 1/3 perte=8.789 (1791s, 21069 batches)
+[skip-thought:bi-skip] époque 2/3 perte=8.493 (1801s, 21069 batches)
+[skip-thought:uni-skip] époque 2/3 perte=8.595 (1801s, 21069 batches)
+[skip-thought:bi-skip] époque 3/3 perte=8.296 (1793s, 21069 batches)
+[skip-thought:uni-skip] époque 3/3 perte=8.393 (1794s, 21069 batches)
+    checkpoint → /kaggle/working/run/models/stage_skipthought.pt
+    combine-skip = 1024 dims ; expansion = 192001 mots (R² {'uni': 0.30761247102275224, 'bi': 0.300441247697221})
+[4] Autoencodeur LSTM …
+[autoencodeur] époque 1/10 MSE=0.00071
+[autoencodeur] époque 3/10 MSE=0.00066
+[autoencodeur] époque 5/10 MSE=0.00064
+[autoencodeur] époque 7/10 MSE=0.00062
+[autoencodeur] époque 9/10 MSE=0.00061
+[autoencodeur] époque 10/10 MSE=0.00061
+    checkpoint → /kaggle/working/run/models/stage_autoencoder.pt
+[5] Résumés extractifs intermédiaires (entrée du bi-encodeur) …
+[6] Bi-encodeur abstractif sur 99990 paires …
+[bi-encodeur] DataParallel sur 2 GPU
+[bi-encodeur] 95991 paires d'entraînement, 3999 de validation, copie=oui, précision mixte=oui
+[bi-encodeur] époque 1/20 CE=5.359 ppl=212.5 | val CE=4.902 ppl=134.5 lr=1.0e-03 (1231s)
+[bi-encodeur] époque 2/20 CE=4.667 ppl=106.4 | val CE=4.633 ppl=102.8 lr=1.0e-03 (1229s)
+[bi-encodeur] époque 3/20 CE=4.359 ppl=78.2 | val CE=4.510 ppl=91.0 lr=1.0e-03 (1229s)
+[bi-encodeur] époque 4/20 CE=4.133 ppl=62.4 | val CE=4.469 ppl=87.2 lr=1.0e-03 (1228s)
+[bi-encodeur] époque 5/20 CE=3.942 ppl=51.5 | val CE=4.468 ppl=87.2 lr=1.0e-03 (1229s)
+[bi-encodeur] époque 6/20 CE=3.779 ppl=43.8 | val CE=4.482 ppl=88.4 lr=1.0e-03 (1229s)
+[bi-encodeur] époque 7/20 CE=3.630 ppl=37.7 | val CE=4.525 ppl=92.3 lr=5.0e-04 (1228s)
+[bi-encodeur] époque 8/20 CE=3.397 ppl=29.9 | val CE=4.559 ppl=95.5 lr=5.0e-04 (1229s)
+[bi-encodeur] arrêt anticipé : pas d'amélioration depuis 3 époques
+[bi-encodeur] meilleur modèle conservé (val CE=4.468)
+[ok] entraînement terminé en 298.0 min
+[réglage] 400 articles de validation → α=0.3, γ=0.1, bonus position=2.0 (ROUGE-1 top-3 = 42.21)

@@ -1,0 +1,15 @@
+# STV-BEATS — Python 3.10 à 3.12, macOS / Windows / Linux
+torch>=2.2
+numpy
+scikit-learn
+nltk>=3.8
+spacy>=3.7          # le modèle en_core_web_sm est téléchargé automatiquement au besoin
+gensim>=4.3
+datasets>=2.18
+contractions
+emoji
+wordcloud
+matplotlib
+streamlit>=1.30
+rouge-score         # ROUGE officiel (Google), en plus du nôtre
+pytest

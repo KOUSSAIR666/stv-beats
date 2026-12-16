@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STV-BEATS — soutenance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#1F2A27; --board-2:#18211E; --board-3:#26332F;
+  --chalk:#ECEDE6; --chalk-2:#A9B3AE; --chalk-3:#6F7C77;
+  --yellow:#F2D16B; --blue:#8EC5E8; --pink:#EE9AA8; --green:#9BD8A8;
+  --paper:#FFFFFF;
+  --f-title:"Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", Verdana, sans-serif;
+  --f-hand:"Caveat", "Comic Sans MS", cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--board-2);color:var(--chalk);font-family:var(--f-body);overflow:hidden}
+
+/* ---------- scène 16:9 mise à l'échelle ---------- */
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center center;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.035), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(255,255,255,.025), transparent 55%),
+    var(--board);
+  box-shadow:0 0 0 14px #3a2c20, 0 0 0 16px #2b2018, 0 30px 80px rgba(0,0,0,.5);
+  overflow:hidden}
+#stage::after{ /* poussière de craie */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.slide{position:absolute;inset:0;padding:70px 96px 80px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.slide.on .chalk-in{animation:chalk .7s ease-out both}
+@keyframes chalk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.slide.on .chalk-in{animation:none}}
+
+/* ---------- typographie ---------- */
+h1{font-family:var(--f-title);font-weight:800;font-size:112px;line-height:.95;letter-spacing:-.02em}
+h2{font-family:var(--f-title);font-weight:700;font-size:58px;line-height:1.02;letter-spacing:-.01em;margin-bottom:30px;max-width:1300px}
+h3{font-family:var(--f-title);font-weight:700;font-size:30px;margin-bottom:12px}
+p,li{font-size:26px;line-height:1.42;max-width:62ch}
+.small{font-size:21px;line-height:1.4;color:var(--chalk-2)}
+.step{font-family:var(--f-hand);font-size:34px;color:var(--chalk-2);margin-bottom:2px}
+.hand{font-family:var(--f-hand);font-weight:700;line-height:1.05}
+b,strong{font-weight:700;color:#fff}
+.y{color:var(--yellow)} .bl{color:var(--blue)} .pk{color:var(--pink)} .gr{color:var(--green)} .dim{color:var(--chalk-2)}
+ul{list-style:none} ul li{position:relative;padding-left:30px;margin-bottom:12px}
+ul li::before{content:"";position:absolute;left:4px;top:.62em;width:12px;height:3px;border-radius:2px;background:var(--chalk-2)}
+ol.seq{list-style:none;counter-reset:s} ol.seq li{counter-increment:s;position:relative;padding-left:52px;margin-bottom:14px}
+ol.seq li::before{content:counter(s);position:absolute;left:0;top:0;font-family:var(--f-hand);font-weight:700;font-size:36px;color:var(--yellow);line-height:1.1}
+code,.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.86em;color:var(--blue)}
+.eq{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:30px;color:#fff;margin:6px 0 12px}
+
+/* ---------- mise en page ---------- */
+.row{display:flex;gap:56px;align-items:flex-start;flex:1;min-height:0}
+.col{flex:1;min-width:0}
+.col.w2{flex:1.5}
+.grow{flex:1;min-height:0}
+.bottom{margin-top:auto}
+
+/* feuille imprimée scotchée au tableau */
+.sheet{background:var(--paper);padding:14px;border-radius:2px;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.45);transform:rotate(-.6deg)}
+.sheet.r{transform:rotate(.7deg)}
+.sheet img{display:block;width:100%;height:auto}
+.sheet::before,.sheet::after{content:"";position:absolute;top:-14px;width:96px;height:28px;background:rgba(236,230,200,.72);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sheet::before{left:26px;transform:rotate(-5deg)} .sheet::after{right:26px;transform:rotate(4deg)}
+.cap{font-size:18px;color:var(--chalk-2);margin-top:14px;max-width:none}
+
+/* annotations à la craie */
+.note{font-family:var(--f-hand);font-weight:700;font-size:38px;line-height:1.05;position:absolute;z-index:3}
+.note.y{color:var(--yellow)} .note.pk{color:var(--pink)} .note.bl{color:var(--blue)}
+.box{border:2.5px solid var(--chalk-3);border-radius:14px 18px 12px 20px;padding:20px 24px}
+.box.bx-y{border-color:var(--yellow)} .box.bx-pk{border-color:var(--pink)} .box.bx-bl{border-color:var(--blue)} .box.bx-gr{border-color:var(--green)}
+.sheet.fit img{max-height:var(--mh,420px);width:auto;max-width:100%;margin:0 auto}
+.trick{border-left:5px solid var(--blue);padding:8px 0 8px 22px;margin:10px 0}
+.trick .hand{color:var(--blue);font-size:34px;display:block}
+.bug{border-left:5px solid var(--pink);padding:8px 0 8px 22px;margin:10px 0}
+.bug .hand{color:var(--pink);font-size:34px;display:block}
+
+/* tableaux à la craie */
+table{border-collapse:collapse;font-size:22px;width:100%}
+th{font-family:var(--f-title);font-weight:700;text-align:left;color:var(--chalk-2);font-size:19px;padding:8px 14px;border-bottom:2px solid var(--chalk-3)}
+td{padding:9px 14px;border-bottom:1px dashed rgba(169,179,174,.3);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{color:var(--yellow)} tr.us td{color:var(--blue)}
+
+/* phrases surlignées (slide de titre) */
+.sents{font-size:24px;line-height:1.55;color:var(--chalk-3);max-width:none}
+.sents span{padding:2px 0}
+.sents .k{color:var(--chalk);box-shadow:inset 0 -.38em 0 rgba(242,209,107,.35)}
+
+/* chrome */
+#bar{position:fixed;left:0;bottom:0;height:5px;background:var(--yellow);transition:width .3s;z-index:10}
+#count{position:fixed;right:18px;bottom:12px;font-family:var(--f-hand);font-size:24px;color:var(--chalk-2);z-index:10}
+#help{position:fixed;left:18px;bottom:12px;font-size:14px;color:var(--chalk-3);z-index:10}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#0f1513;border-top:3px solid var(--yellow);
+  padding:18px 26px 26px;font-size:18px;line-height:1.5;color:var(--chalk);display:none;z-index:20}
+#notes.on{display:block}
+#notes h4{font-family:var(--f-hand);font-size:26px;color:var(--yellow);margin-bottom:4px}
+button.nav{position:fixed;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--chalk-3);font-size:42px;width:54px;height:90px;cursor:pointer;z-index:10;font-family:var(--f-hand)}
+button.nav:hover{color:var(--chalk)} button.nav:focus-visible{outline:2px solid var(--yellow)}
+#prev{left:6px} #next{right:6px}
+.svgchalk text{font-family:var(--f-hand);font-weight:700;fill:var(--chalk)}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ============================================================ 1 TITRE -->
+<section class="slide" data-notes="Présentez-vous à trois. Annoncez le plan : (1) l'introduction, la problématique et le but de l'article, (2) le pipeline NLP étape par étape comme dans le cours, (3) ce que nous avons découvert dans l'article et notre contribution SkipFlow, (4) les résultats, la comparaison avec l'article et la démo.">
+  <div class="row" style="align-items:center">
+    <div class="col w2">
+      <p class="step">Master SDIA · Traitement automatique du langage</p>
+      <h1 class="chalk-in" style="font-size:150px">STV-BEATS</h1>
+      <p class="small" style="margin-top:40px">Ré-implémentation de Tomer &amp; Kumar, <i>Knowledge-Based Systems</i> 240 (2022)<br>+ notre contribution : <span class="bl">SkipFlow</span></p>
+      <p style="margin-top:44px;font-size:26px"><b>YAAKOUB OULHA</b> &nbsp; <b>Mohamed KOUSSAIR</b> &nbsp; <b>Mohamed ZAHAR</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 1b INTRODUCTION -->
+<section class="slide" data-notes="Partez de l'exemple à droite : c'est un vrai article du jeu de test, sur l'adhésion de la Palestine à la Cour pénale internationale. Il fait 27 phrases. Un lecteur pressé veut seulement l'essentiel : qui, quoi, quelle réaction. La problématique : comment une machine peut-elle choisir ces phrases sans les comprendre comme nous, sans répéter deux fois la même information, puis les réécrire en un résumé court et fidèle ? Le but de l'article de Tomer et Kumar : représenter le sens de chaque phrase, mesurer ce qu'elle apporte au document entier, pénaliser la redondance, puis réécrire. Notre but à nous : reproduire ce système, expliquer chaque étape avec le cours, l'évaluer honnêtement et l'améliorer. Les phrases surlignées sont celles que notre modèle garde ; on suivra cet article pendant toute la présentation.">
+  <p class="step">Introduction</p>
+  <h2>27 phrases à lire, 3 à garder : laquelle compte vraiment ?</h2>
+  <div class="row" style="gap:64px">
+    <div class="col">
+      <h3 class="pk">La problématique</h3>
+      <p style="font-size:24px">Comment une machine peut-elle <b>choisir</b> les phrases qui portent l'information d'un article, <b>sans répétition</b>, puis les <b>réécrire</b> en un résumé court et fidèle ?</p>
+      <h3 class="y" style="margin-top:30px">Le but de l'article (Tomer &amp; Kumar, 2022)</h3>
+      <ul>
+        <li style="font-size:23px">représenter le <b>sens</b> de chaque phrase (skip-thought vectors)</li>
+        <li style="font-size:23px">mesurer ce qu'elle apporte au <b>document entier</b> (autoencodeur)</li>
+        <li style="font-size:23px">pénaliser la <b>redondance</b> (score de nouveauté)</li>
+        <li style="font-size:23px"><b>réécrire</b> l'extrait (bi-encodeur à attention)</li>
+      </ul>
+      <h3 class="bl" style="margin-top:26px">Notre but</h3>
+      <p style="font-size:23px">Reproduire ce système, expliquer chaque étape avec le cours, l'évaluer honnêtement et l'améliorer.</p>
+    </div>
+    <div class="col box" style="flex:.95">
+      <p class="sents" style="font-size:22px"><span class="k">The Palestinian Authority officially became the 123rd member of the International Criminal Court on Wednesday.</span> <span>The formal accession was marked with a ceremony at The Hague.</span> <span>The Palestinians signed the ICC's founding Rome Statute in January.</span> <span class="k">Israel and the United States opposed the Palestinians' efforts to join the body.</span> <span>Later that month, the ICC opened a preliminary examination.</span> <span>"Today brings us closer to our shared goals of justice and peace."</span> <span class="k">The United States also said it "strongly" disagreed with the court's decision.</span> <span>The war between Israel and Hamas left more than 2,000 people dead.</span></p>
+      <p class="hand y" style="font-size:34px;margin-top:16px">27 phrases → 3 phrases → un résumé</p>
+      <p class="small" style="margin-top:14px"><span class="dim">Résumé du journaliste :</span> « Membership gives the ICC jurisdiction over alleged crimes committed in Palestinian territories. Israel and the United States opposed the move. »</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 2 PROBLÈME -->
+<section class="slide" data-notes="Le résumé automatique a deux familles. L'extractif copie des phrases : c'est fidèle mais ça ne s'enchaîne pas bien. L'abstractif écrit de nouvelles phrases : plus naturel mais il peut inventer (hallucinations). STV-BEATS combine les deux : il extrait d'abord un tiers du document, puis réécrit ce tiers.">
+  <p class="step">Deux familles de résumé</p>
+  <h2>Un article fait ~600 mots, le résumé humain ~44. Comment choisir ce qui compte ?</h2>
+  <div class="row">
+    <div class="col box bx-y">
+      <h3 class="y">Extractif</h3>
+      <p>On <b>sélectionne</b> des phrases du texte.</p>
+      <ul style="margin-top:14px"><li>fidèle : rien n'est inventé</li><li>mais les phrases se suivent mal</li></ul>
+    </div>
+    <div class="col box bx-bl">
+      <h3 class="bl">Abstractif</h3>
+      <p>On <b>génère</b> de nouvelles phrases.</p>
+      <ul style="margin-top:14px"><li>naturel, compact</li><li>mais risque d'hallucination</li></ul>
+    </div>
+    <div class="col box" style="border-color:var(--chalk)">
+      <h3>STV-BEATS : hybride</h3>
+      <p>1. extraire ≈ 1/3 du texte<br>2. réécrire cet extrait</p>
+      <p class="small" style="margin-top:14px">Le générateur lit un texte 3× plus court, déjà filtré.</p>
+    </div>
+  </div>
+  <p class="hand dim bottom" style="font-size:32px">Taux de compression mesuré sur nos 20 000 articles : 9,8 %</p>
+</section>
+
+<!-- ============================================================ 3 ARTICLE -->
+<section class="slide" data-notes="L'article publie 45,5 de ROUGE-1, mieux que tous les modèles de l'époque. Mais il utilise 249 000 articles, des vecteurs de 4 800 dimensions et plusieurs jours de GPU. Nous avons reproduit toute l'architecture, puis l'avons entraînée jusqu'à l'échelle de l'article : 249 337 articles sur Kaggle avec 2 GPU. Nos vecteurs de phrases restent plus petits (1 024 dimensions contre 4 800). Notre meilleur résumé abstractif fait 37,4 de ROUGE-1, contre 45,5 annoncés : on détaille aux slides de comparaison pourquoi cet écart et pourquoi le chiffre de l'article est difficile à reproduire.">
+  <p class="step">L'article de référence</p>
+  <h2>STV-BEATS en deux phases</h2>
+  <svg class="svgchalk" viewBox="0 0 1400 300" width="1400" height="300" style="margin:0 0 20px">
+    <g fill="none" stroke-linecap="round" stroke-width="3">
+      <rect x="10" y="90" width="190" height="110" rx="14" stroke="#ECEDE6"/>
+      <rect x="270" y="90" width="230" height="110" rx="14" stroke="#F2D16B"/>
+      <rect x="570" y="90" width="230" height="110" rx="14" stroke="#F2D16B"/>
+      <rect x="870" y="90" width="230" height="110" rx="14" stroke="#F2D16B"/>
+      <rect x="1170" y="90" width="220" height="110" rx="14" stroke="#8EC5E8"/>
+      <path d="M200 145h62M500 145h62M800 145h62M1100 145h62" stroke="#A9B3AE"/>
+      <path d="M255 137l9 8-9 8M555 137l9 8-9 8M855 137l9 8-9 8M1155 137l9 8-9 8" stroke="#A9B3AE"/>
+      <path d="M270 60 h830" stroke="#F2D16B" stroke-dasharray="2 10"/>
+      <path d="M1170 60 h220" stroke="#8EC5E8" stroke-dasharray="2 10"/>
+    </g>
+    <text x="105" y="140" text-anchor="middle" font-size="30">article</text><text x="105" y="172" text-anchor="middle" font-size="24" fill="#A9B3AE">27 phrases</text>
+    <text x="385" y="140" text-anchor="middle" font-size="30">skip-thought</text><text x="385" y="172" text-anchor="middle" font-size="24" fill="#A9B3AE">1 vecteur / phrase</text>
+    <text x="685" y="140" text-anchor="middle" font-size="30">autoencodeur</text><text x="685" y="172" text-anchor="middle" font-size="24" fill="#A9B3AE">vecteur du document</text>
+    <text x="985" y="140" text-anchor="middle" font-size="30">scores</text><text x="985" y="172" text-anchor="middle" font-size="24" fill="#A9B3AE">pertinence + nouveauté</text>
+    <text x="1280" y="140" text-anchor="middle" font-size="30">bi-encodeur</text><text x="1280" y="172" text-anchor="middle" font-size="24" fill="#A9B3AE">réécriture</text>
+    <text x="685" y="44" text-anchor="middle" font-size="30" fill="#F2D16B">phase 1 : résumé extractif intermédiaire (≈ 1/3)</text>
+    <text x="1280" y="44" text-anchor="middle" font-size="30" fill="#8EC5E8">phase 2 : abstractif</text>
+    <text x="700" y="270" text-anchor="middle" font-size="28" fill="#A9B3AE">chaque phrase devient un vecteur → on mesure ce que perd le document quand on la retire</text>
+  </svg>
+  <div class="row">
+    <div class="col">
+      <table>
+        <tr><th></th><th class="n">article</th><th class="n">nous</th></tr>
+        <tr><td>articles d'entraînement</td><td class="n">249 337</td><td class="n">249 337</td></tr>
+        <tr><td>dimension des vecteurs de phrase</td><td class="n">4 800</td><td class="n">1 024</td></tr>
+        <tr><td>calcul</td><td class="n">plusieurs jours</td><td class="n">≈ 9 h (Kaggle, 2 × T4)</td></tr>
+        <tr><td>ROUGE-1 (article / nous)</td><td class="n">45,5</td><td class="n">40,3 extractif<br>37,4 abstractif</td></tr>
+      </table>
+    </div>
+    <div class="col"><p>Nous avons ré-implémenté <b>toutes</b> les équations (1 à 15) en PyTorch, à une échelle qu'un ordinateur portable peut faire tourner en inférence.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 4 DÉMARCHE -->
+<section class="slide" data-notes="Notre fil conducteur est le processus NLP du cours : données, pré-traitement, représentations, modèle, évaluation. Chaque case correspond à un fichier Python et à une section du rapport. On va maintenant parcourir chaque étape, toujours sur le même article de démonstration.">
+  <p class="step">Notre démarche</p>
+  <h2>Le pipeline du cours, appliqué de bout en bout</h2>
+  <svg class="svgchalk" viewBox="0 0 1400 520" width="1400" height="520">
+    <g fill="none" stroke-width="3" stroke-linecap="round">
+      <g stroke="#A9B3AE">
+        <rect x="10" y="20" width="240" height="120" rx="14"/><rect x="290" y="20" width="240" height="120" rx="14"/>
+        <rect x="570" y="20" width="240" height="120" rx="14"/><rect x="850" y="20" width="240" height="120" rx="14"/>
+      </g>
+      <g stroke="#F2D16B">
+        <rect x="1130" y="200" width="260" height="120" rx="14"/><rect x="850" y="200" width="240" height="120" rx="14"/>
+        <rect x="570" y="200" width="240" height="120" rx="14"/><rect x="290" y="200" width="240" height="120" rx="14"/>
+      </g>
+      <rect x="10" y="380" width="240" height="120" rx="14" stroke="#8EC5E8"/>
+      <rect x="290" y="380" width="240" height="120" rx="14" stroke="#F2D16B"/>
+      <rect x="570" y="380" width="240" height="120" rx="14" stroke="#F2D16B"/>
+      <rect x="850" y="380" width="240" height="120" rx="14" stroke="#9BD8A8"/>
+      <path stroke="#6F7C77" d="M250 80h34M530 80h34M810 80h34M1090 80h60v114M1130 260h-34M850 260h-34M570 260h-34M290 260h-160v114M250 440h34M530 440h34M810 440h34"/>
+    </g>
+    <g font-size="30">
+      <text x="130" y="72" text-anchor="middle">0 · données</text><text x="130" y="108" text-anchor="middle" font-size="23" fill="#A9B3AE">CNN/Daily Mail, EDA</text>
+      <text x="410" y="72" text-anchor="middle">1 · nettoyage</text><text x="410" y="108" text-anchor="middle" font-size="23" fill="#A9B3AE">HTML, en-têtes, contractions</text>
+      <text x="690" y="72" text-anchor="middle">2 · tokenisation</text><text x="690" y="108" text-anchor="middle" font-size="23" fill="#A9B3AE">phrases puis mots</text>
+      <text x="970" y="72" text-anchor="middle">3 · normalisation</text><text x="970" y="108" text-anchor="middle" font-size="23" fill="#A9B3AE">stopwords, stem, lemme</text>
+      <text x="1260" y="252" text-anchor="middle">4 · représentations</text><text x="1260" y="288" text-anchor="middle" font-size="23" fill="#A9B3AE">BoW, TF-IDF, Word2Vec</text>
+      <text x="970" y="252" text-anchor="middle">5 · skip-thought</text><text x="970" y="288" text-anchor="middle" font-size="23" fill="#A9B3AE">vecteurs de phrases</text>
+      <text x="690" y="252" text-anchor="middle">6 · autoencodeur</text><text x="690" y="288" text-anchor="middle" font-size="23" fill="#A9B3AE">vecteur du document</text>
+      <text x="410" y="252" text-anchor="middle">7 · scores</text><text x="410" y="288" text-anchor="middle" font-size="23" fill="#A9B3AE">pertinence, nouveauté</text>
+      <text x="130" y="432" text-anchor="middle" fill="#8EC5E8">★ SkipFlow</text><text x="130" y="468" text-anchor="middle" font-size="23" fill="#A9B3AE">notre ajout</text>
+      <text x="410" y="432" text-anchor="middle">8 · extrait 1/3</text><text x="410" y="468" text-anchor="middle" font-size="23" fill="#A9B3AE">résumé intermédiaire</text>
+      <text x="690" y="432" text-anchor="middle">9 · bi-encodeur</text><text x="690" y="468" text-anchor="middle" font-size="23" fill="#A9B3AE">GRU + attention</text>
+      <text x="970" y="432" text-anchor="middle">10 · évaluation</text><text x="970" y="468" text-anchor="middle" font-size="23" fill="#A9B3AE">ROUGE-1/2/L</text>
+    </g>
+    <text x="1260" y="430" text-anchor="middle" font-size="34" fill="#A9B3AE">gris : Chap. 2</text>
+    <text x="1260" y="470" text-anchor="middle" font-size="34" fill="#F2D16B">jaune : Chap. 3 + article</text>
+  </svg>
+</section>
+
+<!-- ============================================================ 5 DONNÉES -->
+<section class="slide" data-notes="Premier choix du cours : la tâche et les données. On a pris CNN/Daily Mail parce que c'est le corpus de l'article, donc comparable, et que chaque article a un résumé écrit par un journaliste, qui sert de référence pour ROUGE. DUC demande une licence, XSum fait des résumés d'une seule phrase, incompatibles avec une phase extractive. Sur l'histogramme : les articles varient beaucoup, mais les résumés font toujours 30 à 55 mots. Le piège qu'on a découvert : le jeu est ordonné, CNN d'abord puis Daily Mail. En prenant les premiers articles, notre v1 n'avait que du CNN. À partir de la v2, on tire les articles au hasard dans tout le corpus.">
+  <p class="step">Étape 0 · Chap. 1</p>
+  <h2>Choisir les données : CNN / Daily Mail</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li><b>Le corpus de l'article</b> : comparaison directe possible</li>
+        <li>Chaque article a un <b>résumé humain</b> (highlights) → référence pour ROUGE</li>
+      </ul>
+      <table style="margin-top:20px">
+        <tr><th></th><th class="n">v1</th><th class="n">version finale</th></tr>
+        <tr><td>articles d'entraînement</td><td class="n">20 000</td><td class="n">249 337</td></tr>
+        <tr><td>articles de test</td><td class="n">300</td><td class="n">2 000</td></tr>
+        <tr><td>source</td><td class="n pk">CNN seul</td><td class="n">CNN + Daily Mail</td></tr>
+        <tr><td>mots / résumé (test)</td><td class="n">34,6</td><td class="n">52,5</td></tr>
+      </table>
+      <div class="bug" style="margin-top:14px"><span class="hand">le piège</span><p style="font-size:21px">Le jeu est ordonné (CNN puis Daily Mail) : les n premiers articles sont tous CNN. On tire désormais au hasard.</p></div>
+    </div>
+    <div class="col w2" style="position:relative">
+      <div class="sheet"><img src="../rapport/figures/pas_eda.png" alt="Histogrammes des longueurs des articles et des résumés"></div>
+      <p class="note y" style="right:10px;bottom:-60px">les résumés ont une longueur quasi fixe</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 6 NETTOYAGE + TOKENISATION -->
+<section class="slide" data-notes="Le nettoyage est tracé étape par étape. Sur cet article, seules deux étapes changent quelque chose : on retire l'en-tête (CNN) qui ne doit jamais être choisi comme phrase, et on développe les contractions. Pour la tokenisation, on a comparé six tokeniseurs comme en TP : split laisse la virgule collée au mot, donc 'Court,' et 'Court' deviennent deux mots différents.">
+  <p class="step">Étapes 1 et 2 · Chap. 2</p>
+  <h2>Nettoyer, puis découper en phrases et en mots</h2>
+  <div class="row">
+    <div class="col">
+      <h3>Trace du nettoyage <span class="dim small">(article de démo)</span></h3>
+      <table>
+        <tr><th>étape</th><th class="n">caractères</th></tr>
+        <tr><td>texte brut</td><td class="n">3 612</td></tr>
+        <tr><td>HTML, URL</td><td class="n">3 612</td></tr>
+        <tr class="hl"><td>en-tête « (CNN) » retiré</td><td class="n">3 607</td></tr>
+        <tr><td>emojis → texte</td><td class="n">3 607</td></tr>
+        <tr class="hl"><td>contractions : can't → cannot</td><td class="n">3 610</td></tr>
+        <tr><td>espaces</td><td class="n">3 610</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <h3>Six tokeniseurs comparés</h3>
+      <table>
+        <tr><th>tokeniseur</th><th class="n">tokens</th></tr>
+        <tr><td><code>str.split()</code>, Whitespace</td><td class="n">28</td></tr>
+        <tr><td><code>word_tokenize</code>, Treebank, WordPunct, spaCy</td><td class="n">30</td></tr>
+      </table>
+      <div class="bug" style="margin-top:22px"><span class="hand">le piège</span><p>Avec <code>split()</code>, « Court, » ≠ « Court » : le vocabulaire gonfle pour rien. On garde <code>sent_tokenize</code> + <code>word_tokenize</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 7 NORMALISATION + 2 VUES -->
+<section class="slide" data-notes="Voici la chaîne de normalisation sur la première phrase : 30 tokens, 28 sans ponctuation, 18 sans stopwords. Le stemming de Porter est brutal : authority devient author, became devient becam. La lemmatisation est plus propre mais plus lente. Notre astuce importante : on garde deux versions des tokens. Pour TF-IDF on retire les stopwords, mais pour les réseaux de neurones on les garde : un décodeur qui doit écrire une phrase a besoin de 'not', 'the', 'no'. Sinon 'the deal was not approved' devient 'deal approved', le sens est inversé.">
+  <p class="step">Étape 3 · Chap. 2</p>
+  <h2>Normaliser… mais pas pour tout le monde</h2>
+  <div class="row">
+    <div class="col w2">
+      <table>
+        <tr><th>étape</th><th class="n">tokens</th><th>extrait de la phrase 1</th></tr>
+        <tr><td>word_tokenize</td><td class="n">30</td><td>The Palestinian Authority officially became…</td></tr>
+        <tr><td>minuscules, ponctuation</td><td class="n">28</td><td>the palestinian authority officially became…</td></tr>
+        <tr><td>sans stopwords</td><td class="n">18</td><td>palestinian authority officially became 123rd…</td></tr>
+        <tr class="hl"><td>stemming Porter</td><td class="n">18</td><td>palestinian <b class="pk">author</b> offici <b class="pk">becam</b> 123rd…</td></tr>
+        <tr><td>lemmatisation spaCy</td><td class="n">18</td><td>palestinian authority officially <b>become</b>…</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">Sur tout l'article : 574 tokens « réseau » contre 331 tokens « article » (−42 %).</p>
+    </div>
+    <div class="col">
+      <div class="trick"><span class="hand">astuce : deux vues des tokens</span>
+        <p><span class="y">Vue article</span> : sans stopwords + stems → BoW, TF-IDF (comme §4.1).</p>
+        <p style="margin-top:10px"><span class="bl">Vue réseau</span> : stopwords <b>gardés</b> → GRU, LSTM.</p>
+      </div>
+      <p class="hand pk" style="font-size:34px;margin-top:20px">« the deal was <u>not</u> approved »<br>→ « deal approved » ✗</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 8 POS / NER / WORDCLOUD -->
+<section class="slide" data-notes="L'analyse linguistique avec spaCy : POS, dépendances et entités. Les entités résument déjà qui, où et quand. Le nuage de mots montre une limite des stopwords : 'said' est le mot le plus fréquent mais il ne dit rien du sujet. C'est exactement ce que corrige l'IDF juste après.">
+  <p class="step">Étape 3 bis · Chap. 2</p>
+  <h2>Ce que spaCy voit dans l'article</h2>
+  <div class="row">
+    <div class="col">
+      <table>
+        <tr><th>token</th><th>POS</th><th>dépendance</th><th>tête</th></tr>
+        <tr><td>Authority</td><td>PROPN</td><td>nsubj</td><td>became</td></tr>
+        <tr><td>officially</td><td>ADV</td><td>advmod</td><td>became</td></tr>
+        <tr class="hl"><td>became</td><td>VERB</td><td>ROOT</td><td>—</td></tr>
+        <tr><td>member</td><td>NOUN</td><td>attr</td><td>became</td></tr>
+      </table>
+      <table style="margin-top:22px">
+        <tr><th>entité</th><th>exemples</th></tr>
+        <tr><td class="bl">ORG</td><td>Palestinian Authority, ICC</td></tr>
+        <tr><td class="bl">GPE</td><td>The Hague, Israel, United States</td></tr>
+        <tr><td class="bl">PERSON</td><td>Riad al-Malki, Kuniko Ozaki</td></tr>
+        <tr><td class="bl">DATE</td><td>Wednesday, January</td></tr>
+      </table>
+    </div>
+    <div class="col w2" style="position:relative">
+      <div class="sheet r"><img src="../rapport/figures/pas_wordcloud.png" alt="Nuage de mots de l'article de démonstration"></div>
+      <p class="note pk" style="left:40px;bottom:-62px">« said » est en tête… l'IDF va le calmer</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 9 REPRÉSENTATIONS CREUSES -->
+<section class="slide" data-notes="Les trois représentations du chapitre 3 sur les cinq premières phrases. One-hot : un mot, un 1, aucune notion de proximité. Sac de mots : on compte. TF-IDF : un mot présent partout comme 'court' est atténué, un mot propre à une phrase est renforcé. On a vérifié notre implémentation sur l'exemple exact des diapositives : on retrouve 1,287 et 1,693, et on est identique à scikit-learn. C'est un test unitaire.">
+  <p class="step">Étape 4 · Chap. 3</p>
+  <h2>One-hot → sac de mots → TF-IDF</h2>
+  <div class="sheet" style="margin-bottom:28px"><img src="../rapport/figures/pas_onehot_bow_tfidf.png" alt="Matrices one-hot, sac de mots et TF-IDF"></div>
+  <div class="row">
+    <div class="col"><p class="eq">TF-IDF(t,d) = tf(t,d) × [ ln((1+N)/(1+df(t))) + 1 ]</p>
+      <p class="small">Formule du cours, implémentée à la main.</p></div>
+    <div class="col"><div class="trick" style="margin:0"><span class="hand">vérifié par un test</span><p>IDF(nlp) = <b>1,287</b>, IDF(analyzes) = <b>1,693</b> : identique aux diapositives et à scikit-learn.</p></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 10 WORD2VEC -->
+<section class="slide" data-notes="Word2Vec codé à la main en NumPy, en suivant les 9 étapes du cours, sur l'exemple du cours. CBOW prédit le mot du milieu à partir du contexte ; Skip-gram fait l'inverse, d'où une perte plus grande. Ensuite, un CBOW gensim sur tout le corpus : les voisins ont du sens. Ces vecteurs vont nous servir d'astuce pour les mots rares dans les skip-thought.">
+  <p class="step">Étape 4 · Chap. 3</p>
+  <h2>Word2Vec : de la main au corpus</h2>
+  <div class="row">
+    <div class="col">
+      <div class="sheet"><img src="../rapport/figures/pas_word2vec.png" alt="Courbes de perte CBOW et Skip-gram"></div>
+      <p class="cap">From scratch (NumPy), exemple du cours, fenêtre = 2.</p>
+    </div>
+    <div class="col w2">
+      <h3>CBOW gensim sur CNN/DM : 82 831 mots × 100 dims</h3>
+      <table>
+        <tr><th>mot</th><th>voisins les plus proches (cosinus)</th></tr>
+        <tr><td>police</td><td>authorities 0,77 · investigators 0,71 · detectives 0,70</td></tr>
+        <tr><td>money</td><td>cash 0,75 · donations 0,71 · funds 0,70</td></tr>
+        <tr><td>football</td><td>soccer 0,77 · sport 0,75 · tennis 0,73</td></tr>
+        <tr><td>said</td><td>says 0,77 · added 0,73 · told 0,66</td></tr>
+      </table>
+      <p style="margin-top:20px">CBOW : contexte → mot. Skip-gram : mot → contexte (plus de prédictions, perte plus haute).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 11 SKIP-THOUGHT -->
+<section class="slide" data-notes="Le cœur de l'article. Word2Vec prédit les mots voisins ; skip-thought fait la même chose au niveau des phrases : un encodeur GRU lit la phrase du milieu, deux décodeurs doivent réécrire la phrase d'avant et celle d'après. Après l'entraînement, on garde seulement l'encodeur : son état final est le vecteur de la phrase. Uni-skip lit dans un sens, bi-skip dans les deux, on concatène : 1024 dimensions. Astuce : le réseau ne connaît que 20 000 mots ; on apprend une projection linéaire depuis l'espace CBOW, ce qui fait passer les mots inconnus de 4 % à 1,6 %.">
+  <p class="step">Étape 5 · article §4.2.1</p>
+  <h2>Skip-thought : Word2Vec, mais pour des phrases</h2>
+  <div class="row">
+    <div class="col w2">
+      <svg class="svgchalk" viewBox="0 0 860 400" width="860" height="400">
+        <g fill="none" stroke-width="3" stroke-linecap="round">
+          <rect x="300" y="150" width="260" height="100" rx="14" stroke="#F2D16B"/>
+          <rect x="20" y="20" width="230" height="90" rx="14" stroke="#A9B3AE" stroke-dasharray="8 8"/>
+          <rect x="610" y="20" width="230" height="90" rx="14" stroke="#A9B3AE" stroke-dasharray="8 8"/>
+          <rect x="300" y="300" width="260" height="80" rx="14" stroke="#ECEDE6"/>
+          <path d="M430 300v-46M300 175 C220 160 180 140 150 116M560 175 C640 160 680 140 715 116" stroke="#ECEDE6"/>
+          <path d="M422 262l8-10 8 10M141 124l9-10 3 13M706 116l13 1-5 12" stroke="#ECEDE6"/>
+        </g>
+        <text x="430" y="196" text-anchor="middle" font-size="32" fill="#F2D16B">encodeur GRU</text>
+        <text x="430" y="230" text-anchor="middle" font-size="24" fill="#A9B3AE">état final = vecteur</text>
+        <text x="135" y="62" text-anchor="middle" font-size="28">décodeur « prev »</text><text x="135" y="94" text-anchor="middle" font-size="22" fill="#A9B3AE">réécrit sᵢ₋₁</text>
+        <text x="725" y="62" text-anchor="middle" font-size="28">décodeur « next »</text><text x="725" y="94" text-anchor="middle" font-size="22" fill="#A9B3AE">réécrit sᵢ₊₁</text>
+        <text x="430" y="348" text-anchor="middle" font-size="30">phrase sᵢ</text>
+        <text x="135" y="150" text-anchor="middle" font-size="26" fill="#EE9AA8">jetés après</text>
+        <text x="725" y="150" text-anchor="middle" font-size="26" fill="#EE9AA8">l'entraînement</text>
+      </svg>
+    </div>
+    <div class="col">
+      <table>
+        <tr><td>uni-skip</td><td class="n">512 dims</td></tr>
+        <tr><td>bi-skip</td><td class="n">2 × 256</td></tr>
+        <tr class="hl"><td>combine-skip</td><td class="n">1 024 dims</td></tr>
+        <tr><td>paramètres</td><td class="n">34,4 M</td></tr>
+      </table>
+      <div class="trick" style="margin-top:22px"><span class="hand">astuce : expansion du vocabulaire</span>
+        <p>Projection linéaire CBOW → réseau (moindres carrés). Mots inconnus de l'article : <b>4,0 % → 1,6 %</b>.</p></div>
+    </div>
+  </div>
+  <p class="hand pk" style="font-size:32px;margin-top:6px">← retenez ces décodeurs jetés : ils reviennent dans SkipFlow</p>
+</section>
+
+<!-- ============================================================ 12 SKIP-THOUGHT RÉSULTATS -->
+<section class="slide" data-notes="À gauche, la perte : elle descend de 15 à environ 8,7. Le trou vers le pas 3 800 n'est pas un progrès : c'est le dernier lot, incomplet, de la première époque. À droite, les 27 phrases de l'article projetées en 2D. Les phrases sur l'opposition d'Israël et des États-Unis sont d'un côté, les citations de l'autre. Les traits relient les phrases qui se suivent : ils se croisent beaucoup, donc l'article saute d'un thème à l'autre.">
+  <p class="step">Étape 5 · ce que le modèle a appris</p>
+  <h2>Chaque phrase devient un point dans l'espace</h2>
+  <div class="sheet" style="position:relative"><img src="../rapport/figures/pas_skipthought.png" alt="Perte skip-thought et projection ACP des phrases">
+  </div>
+  <div class="row" style="margin-top:34px;flex:none">
+    <div class="col"><p><span class="pk">Le trou au pas 3 800</span> = fin de la 1<sup>re</sup> époque (dernier lot incomplet), pas un vrai progrès.</p></div>
+    <div class="col"><p>À droite : <span class="bl">bleu</span> choisi par l'article, <span style="color:#d97706">orange</span> par SkipFlow, <span class="gr">vert</span> par les deux. Les traits relient des phrases consécutives.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 13 AUTOENCODEUR -->
+<section class="slide" data-notes="L'autoencodeur lit la suite des vecteurs de phrases et la compresse en un seul vecteur D de 128 dimensions : c'est le résumé du document en chiffres. Pour savoir si une phrase est importante, on la retire et on regarde de combien D bouge : c'est la pertinence. Sur l'article de démo, la phrase qui fait le plus bouger D est la dernière, les crédits des journalistes. Pourquoi ? Le LSTM garde surtout en mémoire ce qu'il a lu en dernier : c'est le biais de récence.">
+  <p class="step">Étape 6 · article §4.2.2</p>
+  <h2>Retirer une phrase et voir si le document change</h2>
+  <div class="row" style="flex:none">
+    <div class="col"><p class="eq">SentRevᵢ = 1 − cos(D, D′ᵢ)</p><p class="small">D : document entier · D′ᵢ : document sans la phrase i (bottleneck 128 dims d'un autoencodeur LSTM).</p></div>
+    <div class="col"><div class="bug" style="margin:0"><span class="hand">ce qu'on a découvert</span><p>La phrase la plus « pertinente » est la dernière : « CNN's … contributed to this report ». Le LSTM retient surtout la fin. <span class="gr">Corrigé en v2 : moyenne des états + nettoyage.</span></p></div></div>
+  </div>
+  <div class="sheet r fit" style="margin-top:30px;--mh:400px"><img src="../rapport/figures/pas_autoencodeur.png" alt="MSE, bottleneck et pertinence brute par phrase"></div>
+</section>
+
+<!-- ============================================================ 14 SCORES + BUG δ=1 -->
+<section class="slide" data-notes="C'est notre découverte principale. L'article calcule la nouveauté d'une phrase : si elle ressemble trop à une autre (similarité au-dessus du seuil delta), elle est pénalisée. Mais l'article fixe delta = 1. Or un cosinus vaut au plus 1. Donc la condition 'similarité < 1' est toujours vraie et toutes les phrases ont une nouveauté de 1. Regardez à gauche : aucune paire ne dépasse 0,94, le trait rouge est hors de la distribution. À droite, les points rouges sont tous à 1. Mesuré sur les 300 articles de test : 99,98 % des phrases. La redondance n'est jamais pénalisée.">
+  <p class="step">Étape 7 · article Eq. 3-5</p>
+  <h2>Le bug : avec δ = 1, la nouveauté vaut toujours 1</h2>
+  <div class="row" style="flex:none">
+    <div class="col"><p class="eq">FinalScore = α·SentRev + β·SentNov</p>
+      <p style="font-size:24px">SentNov = 1 si max Sim &lt; δ. Or cos ≤ 1, donc avec <b class="pk">δ = 1</b> c'est <b>toujours vrai</b>.</p></div>
+    <div class="col"><p class="hand pk" style="font-size:72px;line-height:1">99,98 %</p><p class="small">des phrases de test ont SentNov = 1 : la redondance n'est jamais pénalisée.</p></div>
+  </div>
+  <div class="sheet fit" style="margin-top:26px;--mh:440px"><img src="../rapport/figures/pas_scores.png" alt="Distribution des similarités avec les deux seuils, et scores par phrase"></div>
+</section>
+
+<!-- ============================================================ 15 SKIPFLOW -->
+<section class="slide" data-notes="Notre contribution, SkipFlow, sans aucun ré-entraînement. A : on remplace delta = 1 par un seuil calculé sur chaque document, moyenne plus écart-type des similarités. B : on récupère les décodeurs skip-thought que l'article jette. Ils savent dire si une phrase j est une suite probable de la phrase i. On en fait une matrice de transition. On soustrait la moyenne de chaque colonne pour ne garder que ce qui est spécifique, comme une information mutuelle ponctuelle. C : on choisit les phrases une par une, en ajoutant un bonus si la nouvelle phrase s'enchaîne bien avec celles déjà choisies. D : pour le résumé généré, chaque mot est relié à sa phrase source par l'attention, et on signale les mots inventés.">
+  <p class="step">Notre contribution</p>
+  <h2>SkipFlow : réutiliser ce que l'article jette</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="seq">
+        <li><b>Seuil auto-calibré.</b> δ* = μ + σ des similarités du document (moyenne 0,786). La nouveauté redevient utile.</li>
+        <li><b>Matrice de transition PMI</b> avec les décodeurs jetés :<br><span class="eq" style="font-size:24px">T[i,j] = ½[log P<sub>next</sub>(sⱼ|hᵢ) + log P<sub>prev</sub>(sᵢ|hⱼ)] − moyenne de la colonne j</span></li>
+        <li><b>Sélection Flow-MMR</b> : bonus γ = 0,3 si la phrase s'enchaîne avec celles déjà choisies.</li>
+        <li><b>Provenance</b> : chaque mot généré est relié à sa phrase source ; les mots absents de l'article sont signalés.</li>
+      </ol>
+    </div>
+    <div class="col" style="flex:.75">
+      <div class="box bx-bl"><p class="hand bl" style="font-size:36px">pourquoi c'est malin</p>
+        <p style="font-size:23px;margin-top:6px">Les décodeurs ont appris <b>gratuitement</b> l'enchaînement des phrases. L'article les jette ; nous les recyclons en mesure de cohérence, sans ré-entraîner.</p>
+        <p class="small" style="margin-top:12px">À notre connaissance, absent de STV-BEATS, SummCoder et DEATS.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 16 SKIPFLOW PAS À PAS -->
+<section class="slide" data-notes="La matrice T sur l'article de démo : orange, la phrase i prédit bien la phrase j. Elle est surtout organisée en lignes : certaines phrases longues et générales prédisent tout. Notre soustraction par colonne ne corrige pas ça ; une normalisation par ligne serait l'amélioration suivante. Dans la trace, SkipFlow commence par la phrase de crédits, à cause du biais de récence vu sur l'autoencodeur, puis il enchaîne des phrases cohérentes : création de la CPI, réaction américaine, procureure.">
+  <p class="step">SkipFlow pas à pas</p>
+  <h2>La matrice de transition sur l'article de démo</h2>
+  <div class="row">
+    <div class="col w2"><div class="sheet"><img src="../rapport/figures/pas_skipflow_T.png" alt="Matrice de transition et centralité narrative"></div>
+      <p class="cap">Orange : sᵢ prédit fortement sⱼ · violet : faiblement. Structure en lignes : certaines phrases « prédisent tout ».</p></div>
+    <div class="col">
+      <h3>Ordre de sélection</h3>
+      <table style="font-size:20px">
+        <tr><th>#</th><th>phrase</th></tr>
+        <tr class="hl"><td>1</td><td>CNN's … contributed to this report.</td></tr>
+        <tr><td>2</td><td>The ICC was set up in 2002…</td></tr>
+        <tr><td>3</td><td>The United States “strongly” disagreed…</td></tr>
+        <tr><td>4</td><td>Prosecutor Fatou Bensouda said…</td></tr>
+      </table>
+      <p class="small" style="margin-top:14px">Le flux enchaîne bien les phrases 2 → 3 → 4, mais il part d'un mauvais point de départ (biais de récence de la v1, corrigé ensuite).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 17 BI-ENCODEUR -->
+<section class="slide" data-notes="La phase abstractive. L'encodeur primaire Bi-GRU lit l'extrait. L'encodeur secondaire donne à chaque mot un poids d'importance mu : saillant et pas redondant. Le décodeur GRU avec attention écrit le résumé, et toutes les 5 étapes on recalcule l'encodeur secondaire. Deux astuces d'ingénierie : la récurrence de l'équation 10 est séquentielle, donc lente ; on a trouvé sa forme fermée et on la calcule en parallèle, 30 fois plus vite, résultat identique. Et nn.Bilinear de PyTorch mettait 37 secondes en rétro-propagation sur CPU : on l'a remplacé par deux couches linéaires et un produit scalaire.">
+  <p class="step">Étape 9 · article §4.3</p>
+  <h2>Le bi-encodeur qui réécrit l'extrait</h2>
+  <div class="row">
+    <div class="col w2">
+      <svg class="svgchalk" viewBox="0 0 860 330" width="860" height="330">
+        <g fill="none" stroke-width="3" stroke-linecap="round">
+          <rect x="10" y="120" width="200" height="90" rx="14" stroke="#ECEDE6"/>
+          <rect x="270" y="30" width="260" height="90" rx="14" stroke="#8EC5E8"/>
+          <rect x="270" y="210" width="260" height="90" rx="14" stroke="#8EC5E8"/>
+          <rect x="610" y="120" width="240" height="90" rx="14" stroke="#F2D16B"/>
+          <path d="M210 150 L270 80 M210 180 L270 250 M530 80 L610 150 M530 250 L610 180" stroke="#A9B3AE"/>
+          <path d="M730 210 C730 300 560 310 530 270" stroke="#EE9AA8" stroke-dasharray="6 8"/>
+        </g>
+        <text x="110" y="160" text-anchor="middle" font-size="28">extrait 1/3</text><text x="110" y="192" text-anchor="middle" font-size="22" fill="#A9B3AE">≤ 120 tokens</text>
+        <text x="400" y="70" text-anchor="middle" font-size="28" fill="#8EC5E8">primaire Bi-GRU</text><text x="400" y="102" text-anchor="middle" font-size="22" fill="#A9B3AE">états hᵖ, contexte C</text>
+        <text x="400" y="250" text-anchor="middle" font-size="28" fill="#8EC5E8">secondaire GRU</text><text x="400" y="282" text-anchor="middle" font-size="22" fill="#A9B3AE">poids μₜ par mot</text>
+        <text x="730" y="160" text-anchor="middle" font-size="28" fill="#F2D16B">décodeur GRU</text><text x="730" y="192" text-anchor="middle" font-size="22" fill="#A9B3AE">attention + beam 4</text>
+        <text x="660" y="320" text-anchor="middle" font-size="22" fill="#EE9AA8">ré-encodage tous les 5 mots</text>
+      </svg>
+      <p class="small">20,6 M paramètres · beam search de taille 4 · trigrammes répétés bloqués · un mot inconnu est remplacé par le mot source le plus regardé.</p>
+    </div>
+    <div class="col">
+      <div class="trick"><span class="hand">astuce 1 : scan parallèle</span>
+        <p style="font-size:22px">L'Eq. 10 est une boucle mot par mot. Forme fermée :</p>
+        <p class="eq" style="font-size:24px">hˢ = Σₜ μₜ Πₛ&gt;ₜ (1−μₛ) cₜ</p>
+        <p style="font-size:22px">calculée en une passe (log-espace) : <b>×30 plus rapide</b>, résultat identique.</p></div>
+      <div class="trick"><span class="hand">astuce 2 : remplacer nn.Bilinear</span>
+        <p style="font-size:22px">37 s par rétro-propagation sur CPU → 2 couches linéaires + produit scalaire : <b>1,3 s par lot</b>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 18 ATTENTION + MU -->
+<section class="slide" data-notes="Ce qu'on voit à l'intérieur du générateur. L'attention devrait former une diagonale : le décodeur suivrait la source. Ici elle se concentre sur quelques colonnes, quels que soient les mots écrits : le décodeur s'appuie surtout sur son modèle de langue, d'où les phrases génériques et une fidélité de 42 %. C'est typique d'un modèle pas encore convergé. Les poids mu sont presque tous à 0 ou 1 : la porte est saturée, elle fonctionne comme un sélecteur de segments. Les segments gardés sont pertinents, mais il faudrait une température pour des poids plus nuancés.">
+  <p class="step">Étape 9 · à l'intérieur du générateur</p>
+  <h2>Où regarde le décodeur quand il écrit ?</h2>
+  <div class="row" style="flex:none;gap:40px">
+    <div class="col w2">
+      <div class="sheet fit" style="--mh:300px"><img src="../rapport/figures/pas_attention.png" alt="Perte du bi-encodeur et matrice d'attention"></div>
+      <div class="sheet r fit" style="margin-top:28px;--mh:200px"><img src="../rapport/figures/pas_mu.png" alt="Poids d'importance mu par mot source"></div>
+    </div>
+    <div class="col">
+      <div class="bug" style="margin-top:0"><span class="hand">attention effondrée</span><p style="font-size:23px">Au lieu d'une diagonale, quelques colonnes seulement. Le décodeur suit surtout son modèle de langue → fidélité 42 %.</p></div>
+      <div class="bug" style="margin-top:40px"><span class="hand">μ saturé à 0 ou 1</span><p style="font-size:23px">La porte devient un sélecteur de segments : « the first step for the palestinians » gardé, « where the court is based » écarté.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 19b VERSIONS -->
+<section class="slide" data-notes="Le projet s'est fait en trois versions. La v1, 20 000 articles sur Colab, nous a servi de diagnostic : elle a montré le biais CNN, le biais de récence, la phrase de crédits et les mots inventés. La v2, sur Kaggle avec 2 GPU, corrige tout ça : tirage aléatoire CNN + Daily Mail, mécanisme de copie, moyenne des états, nettoyage, réglages sur un jeu de validation. La v3 passe à l'échelle de l'article, 249 337 articles, avec dropout, coverage et réglage de la longueur des résumés.">
+  <p class="step">Trois versions</p>
+  <h2>v1 pour comprendre, v2 pour corriger, v3 pour passer à l'échelle</h2>
+  <div class="row" style="gap:36px">
+    <div class="col box">
+      <h3>v1 · diagnostic</h3>
+      <p class="small">20 000 articles · Colab · 1 GPU · 101 min</p>
+      <ul style="margin-top:12px">
+        <li style="font-size:21px"><span class="pk">corpus 100 % CNN</span> (jeu ordonné)</li>
+        <li style="font-size:21px"><span class="pk">biais de récence</span> du LSTM</li>
+        <li style="font-size:21px"><span class="pk">mots inventés</span> : fidélité 42 %</li>
+      </ul>
+    </div>
+    <div class="col box bx-bl">
+      <h3 class="bl">v2 · corriger</h3>
+      <p class="small">100 000 articles · Kaggle · 2 GPU · 5 h</p>
+      <ul style="margin-top:12px">
+        <li style="font-size:21px">tirage aléatoire CNN + Daily Mail</li>
+        <li style="font-size:21px"><b>mécanisme de copie</b>, vocabulaire 50k</li>
+        <li style="font-size:21px">moyenne des états, nettoyage des crédits</li>
+        <li style="font-size:21px">α, γ, bonus réglés sur la validation</li>
+      </ul>
+    </div>
+    <div class="col box bx-y">
+      <h3 class="y">v3 · l'échelle de l'article</h3>
+      <p class="small">249 337 articles · Kaggle · 2 GPU · 4 h</p>
+      <ul style="margin-top:12px">
+        <li style="font-size:21px">reprise des encodeurs de la v2</li>
+        <li style="font-size:21px"><b>dropout</b> et <b>coverage</b></li>
+        <li style="font-size:21px">longueur des résumés réglée</li>
+        <li style="font-size:21px">ablation de SkipFlow</li>
+      </ul>
+    </div>
+  </div>
+  <p class="hand y bottom" style="font-size:32px">toutes les versions sont évaluées sur des articles jamais vus ; v2 et v3 sur les mêmes 2 000</p>
+</section>
+
+<!-- ============================================================ 20 RÉSULTATS ROUGE -->
+<section class="slide" data-notes="Les résultats finaux, sur 2 000 articles de test, avec le ROUGE officiel de Google. Lead-3 reste le meilleur, comme dans toute la littérature sur la presse. STV-BEATS extractif dépasse maintenant la méthode TF-IDF du cours. SkipFlow rejoint Lead-3 en extractif, mais on verra que c'est grâce au bonus de position. Le résumé abstractif atteint 37,4 de ROUGE-1, avec 97,5 % de mots présents dans l'article : il n'invente presque plus rien. Son ROUGE-2 reste bas : il trouve les bons mots, mais les assemble encore mal.">
+  <p class="step">Résultats · 2 000 articles de test · ROUGE officiel</p>
+  <h2>ROUGE : ce qui marche, ce qui ne marche pas</h2>
+  <div class="row">
+    <div class="col w2">
+      <table>
+        <tr><th>système</th><th class="n">R-1</th><th class="n">R-2</th><th class="n">R-Lsum</th></tr>
+        <tr><td>Lead-3 (3 premières phrases)</td><td class="n"><b>40,43</b></td><td class="n"><b>17,66</b></td><td class="n"><b>36,50</b></td></tr>
+        <tr><td>TF-IDF centroïde (cours)</td><td class="n">34,62</td><td class="n">13,78</td><td class="n">30,88</td></tr>
+        <tr class="hl"><td>STV-BEATS extractif</td><td class="n">36,28</td><td class="n">14,40</td><td class="n">32,59</td></tr>
+        <tr class="us"><td>+ SkipFlow extractif</td><td class="n">40,26</td><td class="n">17,48</td><td class="n">36,35</td></tr>
+        <tr class="us"><td>+ SkipFlow sans bonus de position</td><td class="n">36,00</td><td class="n">14,24</td><td class="n">32,36</td></tr>
+        <tr class="hl"><td>STV-BEATS abstractif</td><td class="n">37,19</td><td class="n">13,13</td><td class="n">30,53</td></tr>
+        <tr class="us"><td>+ SkipFlow abstractif</td><td class="n"><b>37,44</b></td><td class="n">13,44</td><td class="n">30,83</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">F1 en %, <code>rouge-score</code> (Google) ; notre implémentation donne les mêmes R-1 et R-2.</p>
+    </div>
+    <div class="col">
+      <ul>
+        <li style="font-size:23px"><b>Lead-3 gagne</b> : dans la presse, l'essentiel est au début.</li>
+        <li style="font-size:23px"><b>STV-BEATS &gt; TF-IDF</b> en extractif (+1,7).</li>
+        <li style="font-size:23px"><b class="bl">Abstractif : 37,4</b>, et <b>97,5 %</b> des mots viennent de l'article.</li>
+        <li style="font-size:23px">R-2 bas (13,4) : les bons mots, mal assemblés.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 20a COMPARAISON BRUTE -->
+<section class="slide" data-notes="D'abord les chiffres bruts, côte à côte. À gauche, le Tableau 2 de l'article : STV-BEATS annonce 45,5 de ROUGE-1, devant tous les autres systèmes. À droite, nos résultats sur 2 000 articles de test : 36,3 en extractif et 37,4 en abstractif, avec un Lead-3 à 40,4. L'écart avec le STV-BEATS publié est d'environ 8 points. La slide suivante montre comment comparer correctement.">
+  <p class="step">Comparaison avec l'article · chiffres bruts</p>
+  <h2>Les résultats de l'article et les nôtres, côte à côte</h2>
+  <div class="row" style="gap:64px">
+    <div class="col">
+      <h3 class="y">Article (Tomer &amp; Kumar, Tableau 2)</h3>
+      <table>
+        <tr><th>système</th><th class="n">R-1</th><th class="n">R-2</th><th class="n">R-L</th></tr>
+        <tr><td>ABS</td><td class="n">35,46</td><td class="n">13,30</td><td class="n">32,65</td></tr>
+        <tr><td>PGC (pointer-generator)</td><td class="n">39,53</td><td class="n">17,28</td><td class="n">36,38</td></tr>
+        <tr><td>SummCoder</td><td class="n">41,20</td><td class="n">18,78</td><td class="n">37,96</td></tr>
+        <tr><td>DEATS</td><td class="n">40,85</td><td class="n">18,08</td><td class="n">37,13</td></tr>
+        <tr><td>HH-ATS</td><td class="n">43,16</td><td class="n">20,32</td><td class="n">39,10</td></tr>
+        <tr class="hl"><td><b class="y">STV-BEATS (publié)</b></td><td class="n"><b class="y">45,53</b></td><td class="n"><b class="y">23,52</b></td><td class="n"><b class="y">39,10</b></td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">249 337 articles d'entraînement, vecteurs de 4 800 dimensions.</p>
+    </div>
+    <div class="col">
+      <h3 class="bl">Nous, version finale (2 000 articles de test)</h3>
+      <table>
+        <tr><th>système</th><th class="n">R-1</th><th class="n">R-2</th><th class="n">R-L</th></tr>
+        <tr><td>Lead-3</td><td class="n">40,43</td><td class="n">17,66</td><td class="n">36,50</td></tr>
+        <tr><td>TF-IDF (méthode du cours)</td><td class="n">34,62</td><td class="n">13,78</td><td class="n">30,88</td></tr>
+        <tr class="hl"><td>STV-BEATS extractif</td><td class="n">36,28</td><td class="n">14,40</td><td class="n">32,59</td></tr>
+        <tr class="hl"><td>STV-BEATS abstractif</td><td class="n">37,19</td><td class="n">13,13</td><td class="n">30,53</td></tr>
+        <tr class="us"><td>+ SkipFlow abstractif</td><td class="n">37,44</td><td class="n">13,44</td><td class="n">30,83</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">249 337 articles d'entraînement, vecteurs de 1 024 dimensions. R-L = ROUGE-Lsum.</p>
+    </div>
+  </div>
+  <p class="hand pk bottom" style="font-size:38px">écart de 8 points en ROUGE-1 avec le STV-BEATS publié : comment le lire ? → slide suivante</p>
+</section>
+
+<!-- ============================================================ 20b COMPARAISON ARTICLE -->
+<section class="slide" data-notes="Lead-3, ce sont les 3 premières phrases : aucun apprentissage, donc son score ne dépend que de la façon de mesurer. Dans la littérature, Lead-3 fait 40,34. Chez nous 40,43 : c'est la même valeur, et notre ROUGE donne les mêmes chiffres que celui de Google. Donc notre mesure est juste, et on peut comparer directement. Attention : en v1 on avait 30,6, parce que notre test ne contenait que des articles CNN ; ce n'était pas la mesure. Sur le graphique, chaque système est placé par rapport au Lead-3 : l'article annonce +5,2 au-dessus. Chez nous l'abstractif est à −3,0, l'extractif à −4,1, et SkipFlow rejoint Lead-3 à −0,2.">
+  <p class="step">Comparaison avec l'article</p>
+  <h2>Notre mesure est juste : notre Lead-3 est celui de la littérature</h2>
+  <div class="row">
+    <div class="col w2">
+      <svg class="svgchalk" viewBox="0 0 980 560" width="980" height="560" role="img" aria-label="Écart de ROUGE-1 de chaque système par rapport au Lead-3 de son protocole">
+        <line x1="640" y1="10" x2="640" y2="520" stroke="#ECEDE6" stroke-width="2.5"/>
+        <g stroke="#6F7C77" stroke-dasharray="2 7" stroke-width="1.5">
+          <line x1="470" y1="10" x2="470" y2="520"/><line x1="810" y1="10" x2="810" y2="520"/>
+        </g>
+        <text x="640" y="548" text-anchor="middle" font-size="24">0 = Lead-3</text>
+        <text x="470" y="548" text-anchor="middle" font-size="22" fill="#A9B3AE">−5</text>
+        <text x="810" y="548" text-anchor="middle" font-size="22" fill="#A9B3AE">+5</text>
+        <text x="0" y="30" font-size="26" fill="#F2D16B">article (Lead-3 = 40,34)</text>
+        <g font-size="22" fill="#ECEDE6">
+          <g fill="#F2D16B" opacity=".55">
+            <rect x="474" y="46" width="166" height="24" rx="3"/>
+            <rect x="612" y="80" width="28" height="24" rx="3"/>
+            <rect x="640" y="114" width="29" height="24" rx="3"/>
+            <rect x="640" y="148" width="17" height="24" rx="3"/>
+            <rect x="640" y="182" width="96" height="24" rx="3"/>
+          </g>
+          <rect x="640" y="216" width="176" height="24" rx="3" fill="#F2D16B"/>
+          <text x="20" y="65">ABS</text><text x="455" y="65" text-anchor="end" fill="#A9B3AE">−4,9</text>
+          <text x="20" y="99">PGC (pointer-generator)</text><text x="600" y="99" text-anchor="end" fill="#A9B3AE">−0,8</text>
+          <text x="20" y="133">SummCoder</text><text x="680" y="133" fill="#A9B3AE">+0,9</text>
+          <text x="20" y="167">DEATS</text><text x="668" y="167" fill="#A9B3AE">+0,5</text>
+          <text x="20" y="201">HH-ATS</text><text x="746" y="201" fill="#A9B3AE">+2,8</text>
+          <text x="20" y="235" fill="#F2D16B">STV-BEATS publié</text><text x="806" y="235" text-anchor="end" fill="#18211E">+5,2</text>
+        </g>
+        <text x="0" y="292" font-size="26" fill="#8EC5E8">nous (Lead-3 = 40,43)</text>
+        <g font-size="22" fill="#ECEDE6">
+          <rect x="442" y="308" width="198" height="24" rx="3" fill="#A9B3AE" opacity=".55"/>
+          <rect x="499" y="342" width="141" height="24" rx="3" fill="#8EC5E8"/>
+          <rect x="634" y="376" width="6" height="24" rx="2" fill="#8EC5E8" opacity=".6"/>
+          <rect x="530" y="410" width="110" height="24" rx="3" fill="#8EC5E8"/>
+          <rect x="538" y="444" width="102" height="24" rx="3" fill="#8EC5E8" opacity=".6"/>
+          <text x="20" y="327">TF-IDF (cours)</text><text x="432" y="327" text-anchor="end" fill="#A9B3AE">−5,8</text>
+          <text x="20" y="361">STV-BEATS extractif</text><text x="489" y="361" text-anchor="end" fill="#A9B3AE">−4,1</text>
+          <text x="20" y="395">+ SkipFlow extractif</text><text x="624" y="395" text-anchor="end" fill="#A9B3AE">−0,2</text>
+          <text x="20" y="429">STV-BEATS abstractif</text><text x="520" y="429" text-anchor="end" fill="#A9B3AE">−3,2</text>
+          <text x="20" y="463">+ SkipFlow abstractif</text><text x="528" y="463" text-anchor="end" fill="#A9B3AE">−3,0</text>
+        </g>
+      </svg>
+    </div>
+    <div class="col">
+      <div class="trick" style="margin-top:0"><span class="hand">pourquoi Lead-3 ?</span>
+        <p style="font-size:22px">Il n'apprend rien : son score ne dépend que de la <b>mesure</b>. Littérature : <b>40,34</b>. Nous : <b>40,43</b>.</p></div>
+      <p style="font-size:22px;margin-top:12px">Notre ROUGE donne aussi les mêmes chiffres que celui de Google : <b class="gr">la comparaison est directe</b>.</p>
+      <div class="bug"><span class="hand">en v1 : 30,6</span><p style="font-size:21px">Ce n'était pas la mesure : notre test ne contenait que des articles CNN.</p></div>
+      <p style="font-size:22px;margin-top:8px">Article : <b class="y">+5,2</b> au-dessus de Lead-3. Nous : <b class="bl">−3,0</b> (abstractif).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 20c INTERPRÉTATION -->
+<section class="slide" data-notes="Notre interprétation. Confirmé : l'architecture apprend et profite de l'échelle ; l'écart au Lead-3 de l'abstractif passe de −12,5 en v1 à −3,0 en v3, et le mécanisme de copie supprime presque toutes les hallucinations. Non reproduit : battre Lead-3 ; notre abstractif se place entre ABS et PGC. Indépendant de l'échelle : le défaut delta = 1, toujours là sur 2 000 articles, et le fait que la cohérence de SkipFlow n'améliore pas ROUGE.">
+  <p class="step">Interprétation</p>
+  <h2>Ce que nos résultats confirment, et ce qu'ils remettent en question</h2>
+  <div class="row" style="gap:40px">
+    <div class="col box bx-gr">
+      <h3 class="gr">Confirmé</h3>
+      <ul>
+        <li style="font-size:22px">L'architecture apprend et profite de l'échelle : écart au Lead-3 de l'abstractif <b>−12,5 → −3,0</b>.</li>
+        <li style="font-size:22px">La copie supprime presque toutes les hallucinations : fidélité <b>42 % → 97,5 %</b>.</li>
+        <li style="font-size:22px">L'extractif dépasse la méthode du cours et choisit les phrases du début (position 0,13).</li>
+      </ul>
+    </div>
+    <div class="col box bx-pk">
+      <h3 class="pk">Non reproduit</h3>
+      <ul>
+        <li style="font-size:22px">Battre Lead-3 : article +5,2, nous −3,0.</li>
+        <li style="font-size:22px">Notre abstractif (37,4) se place <b>entre ABS (35,5) et PGC (39,5)</b>.</li>
+        <li style="font-size:22px">La v3 a divergé après une époque : son gain vient surtout de la longueur des résumés.</li>
+      </ul>
+    </div>
+    <div class="col box bx-y">
+      <h3 class="y">Indépendant de l'échelle</h3>
+      <ul>
+        <li style="font-size:22px"><b>δ = 1</b> rend la nouveauté constante : <b>99,5 %</b> des phrases sur 2 000 articles.</li>
+        <li style="font-size:22px">La cohérence de SkipFlow n'améliore pas ROUGE : le gain vient du bonus de position.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 20d PROTOCOLE ARTICLE -->
+<section class="slide" data-notes="Pourquoi le 45,5 de l'article est difficile à reproduire. L'article ne publie pas son code. Dans sa section 5, il dit utiliser 249 337 articles pour l'entraînement et 311 672 pour le test et la validation : c'est presque tout le corpus, donc le test contient probablement les articles d'entraînement. Il ne dit pas s'il rapporte le rappel ou le F1. Il dit aussi que l'évaluation est faite sur DUC, alors que le tableau porte sur CNN/Daily Mail. Et 45,5 dépasse des modèles bien plus puissants de l'époque. On ne peut pas prouver que le chiffre est faux, mais ça explique qu'une ré-implémentation fidèle ne le retrouve pas. Restez prudents dans la formulation.">
+  <p class="step">Lecture critique de l'article</p>
+  <h2>Pourquoi le 45,5 de l'article est difficile à reproduire</h2>
+  <div class="row" style="gap:48px">
+    <div class="col">
+      <ol class="seq">
+        <li><b>Pas de code publié</b>, ni les options de ROUGE.</li>
+        <li><b>Test ≈ tout le corpus</b> : « 249 337 articles pour l'entraînement, 311 672 pour le test et la validation ». CNN/Daily Mail en compte ~312 000 : le test contient sans doute l'entraînement.</li>
+        <li><b>Rappel ou F1 ?</b> Non précisé. Un rappel comparé aux F1 des autres avantage STV-BEATS.</li>
+        <li><b>Contradiction</b> : « l'évaluation est faite sur DUC », mais le tableau porte sur CNN/Daily Mail.</li>
+      </ol>
+    </div>
+    <div class="col" style="flex:.7">
+      <div class="box bx-pk"><p class="hand pk" style="font-size:34px">chiffres surprenants</p>
+        <ul style="margin-top:8px">
+          <li style="font-size:22px">45,5 dépasse des transformers de la même époque (BART ≈ 44).</li>
+          <li style="font-size:22px">R-L de STV-BEATS = R-L de HH-ATS (39,10).</li>
+        </ul></div>
+      <p class="hand y" style="font-size:30px;margin-top:22px">on ne prouve pas que c'est faux ; on explique pourquoi on ne le retrouve pas</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 21 DIAGNOSTICS + ÉCHELLE -->
+<section class="slide" data-notes="À gauche, l'écart au Lead-3 version après version. Le ramener au Lead-3 permet de comparer, même si le test v1 ne contenait que du CNN. L'abstractif passe de −19,5 avec 600 articles à −3,0 en v3. L'extractif se stabilise à −4,1 dès la v2, puisque la v3 n'a pas ré-entraîné ses encodeurs. À droite, les diagnostics : SkipFlow fait passer la nouveauté constante de 99,5 % à 61 % ; les phrases choisies sont au début des articles ; la fidélité est de 97,5 %.">
+  <p class="step">Au-delà du tableau</p>
+  <h2>De la v1 à la v3, l'écart au Lead-3 fond</h2>
+  <div class="row">
+    <div class="col"><div class="sheet"><img src="../rapport/figures/evolution_versions.png" alt="Écart au Lead-3 selon la version"></div>
+      <p class="cap">Abstractif : <b>−19,5 → −3,0</b>. Extractif : <b>−7,3 → −4,1</b>.</p></div>
+    <div class="col"><div class="sheet r"><img src="../rapport/figures/diagnostics_v3.png" alt="Diagnostics article contre SkipFlow"></div>
+      <p class="cap">Nouveauté constante : <b class="pk">99,5 %</b> → <b class="bl">61 %</b>. Fidélité abstractive : <b>97,5 %</b>.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 21b ABLATION SKIPFLOW -->
+<section class="slide" data-notes="Le test honnête de notre contribution. On a évalué SkipFlow avec et sans le bonus de position. Sans le bonus, SkipFlow fait 36,0, contre 36,3 pour la méthode de l'article : la cohérence seule n'apporte rien en ROUGE. Avec le bonus, 40,3, au niveau de Lead-3 : tout le gain vient de la position. Ce que SkipFlow apporte vraiment : la correction du défaut delta = 1, et une sélection interprétable. Montrer ce résultat négatif est une force : on a testé l'hypothèse au lieu de l'affirmer.">
+  <p class="step">SkipFlow · test honnête</p>
+  <h2>Ablation : d'où vient le gain de SkipFlow ?</h2>
+  <div class="row">
+    <div class="col w2"><div class="sheet"><img src="../rapport/figures/ablation_skipflow.png" alt="ROUGE-1 avec et sans bonus de position"></div></div>
+    <div class="col">
+      <div class="bug" style="margin-top:0"><span class="hand">la cohérence seule</span><p style="font-size:22px">36,00 contre 36,28 pour l'article : <b>aucun gain en ROUGE</b>.</p></div>
+      <div class="trick"><span class="hand">le bonus de position</span><p style="font-size:22px">36,00 → <b>40,26</b> : tout le gain. SkipFlow rejoint alors Lead-3.</p></div>
+      <p style="font-size:22px;margin-top:12px">Ce que SkipFlow apporte vraiment : <b class="gr">δ = 1 corrigé</b> et une sélection <b class="gr">interprétable</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 21c ENTRAINEMENT V3 -->
+<section class="slide" data-notes="Ce qui s'est passé pendant la v3. À gauche : la perplexité de validation du générateur. La v2 descend jusqu'à 87. La v3 commence à 102, puis diverge à la deuxième époque ; l'arrêt anticipé a gardé l'époque 1. Cause probable : la perte de coverage activée dès le départ ; See et al. ne l'ajoutent qu'à la fin. À droite : le réglage de la longueur des résumés sur la validation. Passer de 20 à 45 mots minimum et augmenter la pénalité de longueur fait gagner près de 3 points de ROUGE-1. C'est ce réglage, plus que les données supplémentaires, qui explique le gain de la v3.">
+  <p class="step">v3 · ce qui a marché, ce qui a divergé</p>
+  <h2>Le gain de la v3 vient surtout de la longueur des résumés</h2>
+  <div class="sheet fit" style="--mh:400px"><img src="../rapport/figures/entrainement_v3.png" alt="Perplexité de validation et réglage du décodage"></div>
+  <div class="row" style="margin-top:30px;flex:none">
+    <div class="col"><p style="font-size:23px"><span class="pk">Divergence</span> après l'époque 1 : coverage activée trop tôt. On garde le meilleur modèle (époque 1).</p></div>
+    <div class="col"><p style="font-size:23px"><span class="gr">Longueur</span> : min 20 → 45 mots : <b>+2,8 R-1</b> sur la validation. Résumés de 36 → 56 mots (référence : 52).</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 22 EXEMPLE -->
+<section class="slide" data-notes="Un exemple avec le modèle final. L'article raconte l'histoire d'une chienne, Theia, renversée, frappée avec un marteau et enterrée, qui a survécu. Les deux méthodes extractives donnent des phrases fidèles ; SkipFlow prend les trois premières, avec le bonus de position. Le résumé abstractif commence bien : il recopie des mots précis de l'article, comme bully, dirt-covered, emaciated, grâce au mécanisme de copie. Puis il se dégrade en assemblant des morceaux : c'est ce que montre notre ROUGE-2 encore bas.">
+  <p class="step">Un exemple · modèle final</p>
+  <h2>« Theia, a bully breed mix, was hit by a car, whacked with a hammer and buried »</h2>
+  <div class="row" style="flex-direction:column;gap:16px">
+    <p style="font-size:23px;max-width:none"><span class="dim">Référence :</span> Theia, a bully breed mix, was apparently hit by a car, whacked with a hammer and buried in a field. "She's a true miracle dog and she deserves a good life," says Sara Mellado.</p>
+    <p style="font-size:23px;max-width:none"><span class="y">STV-BEATS :</span> Never mind cats having nine lives. That is according to Washington State University, where the dog -- a friendly white-and-black bully breed mix now named Theia -- has been receiving care…</p>
+    <p style="font-size:23px;max-width:none"><span class="bl">+ SkipFlow :</span> … A stray pooch in Washington State has used up at least three of her own after being hit by a car, apparently whacked on the head with a hammer … and then buried in a field -- only to survive.</p>
+    <p style="font-size:23px;max-width:none"><span class="pk">Abstractif :</span> <u>the bully managed to stagger to a nearby farm dirt-covered and emaciated where she was found by a worker who took her to a vet for help</u> she was taken to by the lake with a hammer at a veterinary that hospital…</p>
+  </div>
+  <p class="hand bl bottom" style="font-size:32px">début fidèle grâce à la copie (« dirt-covered », « emaciated »), puis la phrase se défait : d'où un R-2 encore bas</p>
+</section>
+
+<!-- ============================================================ 23 ASTUCES -->
+<section class="slide" data-notes="Le récapitulatif des astuces techniques qui ont rendu le projet faisable : vous pouvez les citer si le professeur demande ce qui a été difficile. Les plus importantes : le scan parallèle et le remplacement de nn.Bilinear, sans lesquels un lot prenait 30 à 50 secondes au lieu de 1,3 ; les deux vues des tokens ; et l'utilisation des 2 GPU de Kaggle avec reprise automatique, qui a rendu possible l'entraînement à 249 337 articles.">
+  <p class="step">Ce qui a rendu le projet faisable</p>
+  <h2>Nos astuces d'ingénierie</h2>
+  <div class="row" style="gap:40px">
+    <div class="col">
+      <div class="trick"><span class="hand">scan parallèle de l'Eq. 10</span><p style="font-size:22px">boucle séquentielle → une passe : ×30</p></div>
+      <div class="trick"><span class="hand">nn.Bilinear remplacé</span><p style="font-size:22px">30–50 s par lot → 1,3 s</p></div>
+      <div class="trick"><span class="hand">deux vues des tokens</span><p style="font-size:22px">TF-IDF sans stopwords, réseaux avec</p></div>
+      <div class="trick"><span class="hand">expansion CBOW</span><p style="font-size:22px">mots inconnus 4,0 % → 1,6 %</p></div>
+    </div>
+    <div class="col">
+      <div class="trick"><span class="hand">LSTM « packed » + MSE masquée</span><p style="font-size:22px">documents de longueurs différentes dans un même lot</p></div>
+      <div class="trick"><span class="hand">variantes « une phrase retirée »</span><p style="font-size:22px">l'autoencodeur voit à l'entraînement ce qu'il verra pour D′ᵢ</p></div>
+      <div class="trick"><span class="hand">beam search sur CPU sous Mac</span><p style="font-size:22px">petits pas séquentiels : le CPU bat le GPU Apple</p></div>
+      <div class="trick"><span class="hand">points de reprise + budget de temps</span><p style="font-size:22px">Kaggle peut couper : on s'arrête proprement et on reprend</p></div>
+    </div>
+    <div class="col" style="flex:.8">
+      <div class="trick"><span class="hand">UTF-8 partout</span><p style="font-size:22px">Windows (cp1252) plantait sur « → » et « δ »</p></div>
+      <div class="trick"><span class="hand">format word2vec binaire</span><p style="font-size:22px">modèle Colab lisible sur tout ordinateur</p></div>
+      <div class="trick"><span class="hand">2 GPU Kaggle</span><p style="font-size:22px">uni-skip et bi-skip en parallèle, précision mixte</p></div>
+      <div class="trick"><span class="hand">11 tests unitaires</span><p style="font-size:22px">reproduisent les exemples chiffrés du cours</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 24 LIMITES -->
+<section class="slide" data-notes="Ce qu'on ferait ensuite. D'abord stabiliser l'entraînement à 249 337 articles : coverage seulement à la fin, learning rate plus bas ; on attend 1 à 2 points de plus, vers le niveau de PGC. Ensuite ré-entraîner les encodeurs à cette échelle, et à 4 800 dimensions avec un vrai GPU. Pour SkipFlow, utiliser la cohérence pour réordonner les phrases plutôt que pour les choisir, et l'évaluer avec des lecteurs humains, puisque ROUGE ne mesure pas la cohérence.">
+  <p class="step">Limites et suites</p>
+  <h2>Ce que nous ferions ensuite</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="seq">
+        <li><b>Stabiliser la v3</b> : coverage seulement en fin d'entraînement, learning rate 10⁻⁴. Attendu : +1 à +2 R-1, vers PGC.</li>
+        <li><b>Ré-entraîner les encodeurs</b> sur 249 337 articles, et à 4 800 dimensions avec un GPU dédié.</li>
+        <li><b>SkipFlow</b> : la cohérence pour <b>réordonner</b> les phrases choisies, évaluée par des lecteurs humains.</li>
+        <li><b>Évaluation</b> : BERTScore (sens), intervalles de confiance, test sur DUC.</li>
+      </ol>
+    </div>
+    <div class="col" style="flex:.7">
+      <div class="box bx-pk"><p class="hand pk" style="font-size:36px">limites assumées</p>
+        <ul style="margin-top:10px"><li style="font-size:22px">la v3 a divergé après une époque</li><li style="font-size:22px">la cohérence de SkipFlow ne se voit pas en ROUGE</li><li style="font-size:22px">encodeurs appris sur 100 000 articles</li><li style="font-size:22px">DUC 2002/2004 non évalués (licence)</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 26 CONCLUSION -->
+<section class="slide" data-notes="Conclusion en trois points, puis questions. Résumez : processus complet du cours, de la v1 à la v3 ; un défaut réel trouvé dans l'article ; une idée originale, testée honnêtement par une ablation. Terminez sur le résultat final : 37,4 de ROUGE-1, entre ABS et PGC, avec une mesure validée par Lead-3.">
+  <p class="step">Conclusion</p>
+  <h2 style="font-size:64px;max-width:1250px">Nous avons reconstruit STV-BEATS de bout en bout, trouvé un défaut dans l'article et proposé une correction.</h2>
+  <div class="row" style="flex:none;margin-top:20px">
+    <div class="col"><p class="hand y" style="font-size:40px">le cours, appliqué</p><p style="font-size:23px">données → pré-traitement → représentations → modèles → ROUGE</p></div>
+    <div class="col"><p class="hand pk" style="font-size:40px">un vrai défaut trouvé</p><p style="font-size:23px">δ = 1 rend la nouveauté constante (99,5 %)</p></div>
+    <div class="col"><p class="hand bl" style="font-size:40px">une idée originale</p><p style="font-size:23px">recycler les décodeurs skip-thought, testée honnêtement</p></div>
+  </div>
+  <p style="font-size:24px;margin-top:26px;max-width:none">Résultat final : <b>37,4</b> de ROUGE-1 en abstractif (entre ABS et PGC), <b>97,5 %</b> de mots fidèles, et une mesure validée (Lead-3 = littérature).</p>
+  <p class="bottom" style="font-family:var(--f-title);font-weight:800;font-size:96px">Merci. Questions ?</p>
+  <p class="small">YAAKOUB OULHA · Mohamed KOUSSAIR · Mohamed ZAHAR — Master SDIA</p>
+</section>
+
+</div>
+
+<button class="nav" id="prev" aria-label="Diapositive précédente">‹</button>
+<button class="nav" id="next" aria-label="Diapositive suivante">›</button>
+<div id="bar"></div>
+<div id="count"></div>
+<div id="help">← → naviguer · F plein écran · N notes</div>
+<aside id="notes" aria-live="polite"><h4>Notes pour l'oral</h4><p id="notes-text"></p></aside>
+
+<script>
+const stage=document.getElementById("stage");
+const slides=[...document.querySelectorAll(".slide")];
+let i=0;
+function fit(){const s=Math.min(innerWidth/1640,innerHeight/940);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle("on",k===i));
+  document.getElementById("count").textContent=`${i+1} / ${slides.length}`;
+  document.getElementById("bar").style.width=`${(i+1)/slides.length*100}%`;
+  document.getElementById("notes-text").textContent=slides[i].dataset.notes||"";
+  if(location.hash!==`#${i+1}`)history.replaceState(null,"",`#${i+1}`);
+}
+addEventListener("resize",fit);
+addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();show(i+1)}
+  else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();show(i-1)}
+  else if(e.key==="Home")show(0); else if(e.key==="End")show(slides.length-1);
+  else if(e.key==="n"||e.key==="N")document.getElementById("notes").classList.toggle("on");
+  else if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+});
+document.getElementById("prev").onclick=()=>show(i-1);
+document.getElementById("next").onclick=()=>show(i+1);
+let tx=null;addEventListener("touchstart",e=>tx=e.touches[0].clientX);
+addEventListener("touchend",e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(i+(d<0?1:-1));tx=null});
+fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

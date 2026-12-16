@@ -1,0 +1,40 @@
+device=cuda  n_train=20000  n_test=300
+[0] données : 20000 train / 300 test
+    évalué 20/300
+    évalué 40/300
+    évalué 60/300
+    évalué 80/300
+    évalué 100/300
+    évalué 120/300
+    évalué 140/300
+    évalué 160/300
+    évalué 180/300
+    évalué 200/300
+    évalué 220/300
+    évalué 240/300
+    évalué 260/300
+    évalué 280/300
+    évalué 300/300
+  Lead-3                                        R1=30.62 R2=11.89 RL=21.02
+  TF-IDF centroïde (cours)                      R1=25.81 R2=8.37 RL=17.31
+  STV-BEATS extractif top-3 (δ=1, article)      R1=25.19 R2=7.17 RL=17.11
+  STV-BEATS + SkipFlow extractif top-3          R1=23.35 R2=6.10 RL=15.84
+  STV-BEATS intermédiaire 1/3 (article)         R1=21.28 R2=7.94 RL=14.53
+  STV-BEATS + SkipFlow intermédiaire 1/3        R1=20.30 R2=6.75 RL=13.70
+  STV-BEATS abstractif (article)                R1=17.88 R2=2.38 RL=13.08
+  STV-BEATS + SkipFlow abstractif               R1=18.08 R2=2.29 RL=13.25
+{
+ "nov_const_paper": 0.9998333333333332,
+ "nov_const_flow": 0.6064289991172863,
+ "delta_star": 0.7857096306482951,
+ "cohesion_paper": 0.02483796681308131,
+ "cohesion_flow": 0.021119402127158106,
+ "faith_paper": 0.4244959853327487,
+ "faith_flow": 0.425765355456078,
+ "len_abs": 34.486666666666665,
+ "len_ref": 32.79,
+ "len_inter": 173.69333333333333,
+ "len_doc": 487.7866666666667,
+ "relpos_paper": 0.34792484828446674,
+ "relpos_flow": 0.3972684700890118
+}

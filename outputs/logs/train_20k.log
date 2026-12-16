@@ -1,0 +1,39 @@
+python3: can't open file '/content/stv/run_pipeline.py': [Errno 2] No such file or directory
+python3: can't open file '/content/stv/run_pipeline.py': [Errno 2] No such file or directory
+device=cuda  n_train=20000  n_test=300
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[0] données : 20000 train / 300 test
+[1] pré-traitement de 20000 articles …
+    19992 documents, vocabulaire = 20000 mots
+[2] Word2Vec CBOW (expansion de vocabulaire) …
+    CBOW : 82831 mots × 100 dims
+[3] Skip-thought vectors …
+[skip-thought:uni-skip] 485103 triplets (s_i-1, s_i, s_i+1), dim=512, device=cuda
+[skip-thought:uni-skip] époque 1/2 perte=9.276 (955s, 3790 batches)
+[skip-thought:uni-skip] époque 2/2 perte=8.706 (964s, 3790 batches)
+[skip-thought:bi-skip] 485103 triplets (s_i-1, s_i, s_i+1), dim=512, device=cuda
+[skip-thought:bi-skip] époque 1/2 perte=9.237 (957s, 3790 batches)
+[skip-thought:bi-skip] époque 2/2 perte=8.678 (960s, 3790 batches)
+    checkpoint → /content/drive/MyDrive/STV-BEATS/run20k/models/stage_skipthought.pt
+    combine-skip = 1024 dims ; expansion = 62839 mots (R² {'uni': 0.21783889682285518, 'bi': 0.21673894072929167})
+[4] Autoencodeur LSTM …
+[autoencodeur] époque 1/15 MSE=0.00076
+[autoencodeur] époque 4/15 MSE=0.00067
+[autoencodeur] époque 7/15 MSE=0.00065
+[autoencodeur] époque 10/15 MSE=0.00063
+[autoencodeur] époque 13/15 MSE=0.00061
+[autoencodeur] époque 15/15 MSE=0.00060
+    checkpoint → /content/drive/MyDrive/STV-BEATS/run20k/models/stage_autoencoder.pt
+[5] Résumés extractifs intermédiaires (entrée du bi-encodeur) …
+[6] Bi-encodeur abstractif sur 19992 paires …
+[bi-encodeur] époque 1/10 CE=7.041 ppl=1142.4 (151s)
+[bi-encodeur] époque 2/10 CE=6.082 ppl=438.0 (148s)
+[bi-encodeur] époque 3/10 CE=5.561 ppl=260.1 (148s)
+[bi-encodeur] époque 4/10 CE=5.113 ppl=166.1 (148s)
+[bi-encodeur] époque 5/10 CE=4.689 ppl=108.8 (147s)
+[bi-encodeur] époque 6/10 CE=4.297 ppl=73.5 (147s)
+[bi-encodeur] époque 7/10 CE=3.934 ppl=51.1 (148s)
+[bi-encodeur] époque 8/10 CE=3.609 ppl=36.9 (147s)
+[bi-encodeur] époque 9/10 CE=3.326 ppl=27.8 (148s)
+[bi-encodeur] époque 10/10 CE=3.086 ppl=21.9 (147s)
+[ok] entraînement terminé en 101.4 min
